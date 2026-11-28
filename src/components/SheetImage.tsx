@@ -8,7 +8,6 @@ import {
 export interface SheetImageProps {
   src?: string;
   alt: string;
-  transitionKey?: string;
   className?: string;
   wrapperClassName?: string;
   referrerPolicy?: React.HTMLAttributeReferrerPolicy;
@@ -141,15 +140,15 @@ export function warmExternalImageUrl(
  * Firebase Firestore asset, and external media URLs:
  * 1. Module-level `loadedImageUrls` + `resolvedVariantMap` caches prevent re-fading or retrying
  *    when switching tabs, filtering players, opening modals, or revisiting views.
- * 2. Double-buffers updates (`transitionKey` or `alt` match): keeps displaying the current loaded
- *    image cleanly while preloading rotated tokens or next slide URLs offscreen.
+ * 2. Double-buffers updates (same entity `alt` with rotated token): keeps displaying the current
+ *    loaded image cleanly while preloading a rotated token offscreen, and falls back to loading
+ *    the new URL directly if offscreen preloading fails.
  * 3. Keeps `crossOrigin="anonymous"` for `docs.google.com/sheets-images-rt/` (required for CORP).
  * 4. Resolves Firebase asset URLs (`/api/firebase-image?id=...`) client-side via Cache API + Firestore SDK.
  */
 export const SheetImage: React.FC<SheetImageProps> = ({
   src,
   alt,
-  transitionKey,
   className = 'w-full h-full object-cover',
   wrapperClassName = '',
   referrerPolicy = 'no-referrer',
@@ -159,7 +158,7 @@ export const SheetImage: React.FC<SheetImageProps> = ({
   onStatusChange,
 }) => {
   const cleanSrc = (src || '').trim();
-  const groupKey = transitionKey || alt;
+  const groupKey = alt;
 
   const [resolvedSrc, setResolvedSrc] = useState<string>(() => getInitialResolvedUrl(cleanSrc));
 
@@ -279,14 +278,16 @@ export const SheetImage: React.FC<SheetImageProps> = ({
       return;
     }
 
-    // If this component already has a loaded image for the same item/group (e.g. background sync
-    // rotated a sheets-images-rt signed token OR Home Slideshow stepped to the next slide),
-    // keep displaying the current loaded slide/photo while warming the next URL offscreen!
+    // If this component already has a loaded sheets-images-rt image for the exact same entity
+    // (e.g. background sync rotated a signed token), preload the rotated URL offscreen first
+    // so it never flashes blank during background polling.
     if (
       statusRef.current === 'loaded' &&
       resolvedSrcRef.current &&
       resolvedSrcRef.current !== targetUrl &&
-      loadedGroupRef.current === groupKey
+      loadedGroupRef.current === groupKey &&
+      isSheetsImagesRtUrl(cleanSrc) &&
+      isSheetsImagesRtUrl(resolvedSrcRef.current)
     ) {
       warmExternalImageUrl(cleanSrc, referrerPolicy).then((ok) => {
         if (cancelled) return;

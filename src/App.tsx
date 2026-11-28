@@ -1065,23 +1065,35 @@ export default function App() {
                 if (!slide) return null;
                 return (
                   <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#122218] via-[#0C1610] to-[#140B0C] shadow-xl">
-                    {slide.imageUrl ? (
-                      <div className="bg-[#070C09]">
-                        <SheetImage
-                          src={slide.imageUrl}
-                          alt={slide.title || slide.caption || 'Garden State Warriors Team Photo'}
-                          transitionKey="home-hero-slide"
-                          loading="eager"
-                          fetchPriority="high"
-                          wrapperClassName="w-full h-[220px] sm:h-[380px] md:h-[440px] flex items-center justify-center overflow-hidden bg-[#060B08]"
-                          className="w-full h-full object-contain"
-                        />
-                      </div>
-                    ) : (
-                      <div className="py-12 px-6 flex flex-col items-center justify-center text-center">
-                        <Camera className="w-8 h-8 text-[#EAB308] mb-2" />
-                      </div>
-                    )}
+                    <div className="relative bg-[#060B08] w-full h-[220px] sm:h-[380px] md:h-[440px] overflow-hidden">
+                      {activeHomeSlides.map((s, idx) => {
+                        const isActive = idx === currentSlide;
+                        return (
+                          <div
+                            key={s.id}
+                            aria-hidden={!isActive}
+                            className={`absolute inset-0 flex items-center justify-center transition-opacity duration-200 ${
+                              isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                            }`}
+                          >
+                            {s.imageUrl ? (
+                              <SheetImage
+                                src={s.imageUrl}
+                                alt={s.title || s.caption || `Garden State Warriors Team Photo ${idx + 1}`}
+                                loading="eager"
+                                fetchPriority={isActive ? 'high' : 'low'}
+                                wrapperClassName="w-full h-full flex items-center justify-center overflow-hidden bg-[#060B08]"
+                                className="w-full h-full object-contain"
+                              />
+                            ) : (
+                              <div className="py-12 px-6 flex flex-col items-center justify-center text-center">
+                                <Camera className="w-8 h-8 text-[#EAB308] mb-2" />
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
 
                     {(slide.title || slide.caption || slide.tag || slide.dateLabel || activeHomeSlides.length > 1) && (
                       <div className="p-4 sm:p-5 bg-[#0A110D]/95 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
