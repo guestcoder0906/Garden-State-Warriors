@@ -288,7 +288,7 @@ export const RecaptchaWidget: React.FC<RecaptchaWidgetProps> = ({ onVerify, rese
 
   return (
     <div className="space-y-1.5">
-      <div className="w-full sm:w-[310px] rounded-xl bg-[#0D1611] border border-white/15 px-4 py-3 flex items-center justify-between gap-3 select-none shadow-sm">
+      <div className="w-full sm:w-[310px] rounded-xl bg-[#101010] border border-white/15 px-4 py-3 flex items-center justify-between gap-3 select-none shadow-sm">
         <button
           type="button"
           onClick={handleVerifyClick}
@@ -298,10 +298,10 @@ export const RecaptchaWidget: React.FC<RecaptchaWidgetProps> = ({ onVerify, rese
           <span
             className={`w-6 h-6 rounded-md flex items-center justify-center border transition-colors shrink-0 ${
               status === 'verified'
-                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-400'
+                ? 'bg-white border-white text-black'
                 : status === 'verifying'
-                ? 'bg-[#EAB308]/10 border-[#EAB308] text-[#EAB308]'
-                : 'bg-[#070C09] border-white/30 group-hover:border-[#EAB308]'
+                ? 'bg-[#DC2626]/15 border-[#EF4444] text-[#EF4444]'
+                : 'bg-[#070707] border-white/30 group-hover:border-[#EF4444]'
             }`}
           >
             {status === 'verifying' && <Loader2 className="w-4 h-4 animate-spin" />}

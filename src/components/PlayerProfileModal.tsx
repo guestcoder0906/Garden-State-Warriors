@@ -96,10 +96,10 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-3xl bg-[#0B120E] border-t sm:border border-white/15 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[94dvh] sm:max-h-[90dvh] flex flex-col"
+        className="relative w-full max-w-3xl bg-[#0A0A0A] border-t sm:border border-[#DC2626]/45 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[94dvh] sm:max-h-[90dvh] flex flex-col"
       >
         {/* Top bar (Sticky inside modal, never clipped on mobile) */}
-        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 bg-[#101A14] border-b border-white/10 shrink-0">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 bg-[#121212] border-b border-white/10 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <img
               src={TEAM_LOGOS.greenGoldCrest}
@@ -107,10 +107,10 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
               width={36}
               height={36}
               loading="eager"
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-contain shrink-0 p-0.5 bg-white border border-[#EAB308]/45"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-contain shrink-0 p-0.5 bg-white border border-white/40"
             />
             <div className="min-w-0 flex-1">
-              <span className="text-[10px] sm:text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider block truncate">
+              <span className="text-[10px] sm:text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider block truncate">
                 Garden State Warriors · Verified Roster Profile
               </span>
               {hasVal(player.name) && (
@@ -142,14 +142,14 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
           {showAnySpecBox && (
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
               {showJerseyOrPosBox && (
-                <div className="sm:col-span-3 md:col-span-2 bg-[#142019] border border-white/10 rounded-xl flex sm:flex-col items-center justify-center gap-2.5 sm:gap-1 p-3 text-center">
+                <div className="sm:col-span-3 md:col-span-2 bg-[#141414] border border-white/10 rounded-xl flex sm:flex-col items-center justify-center gap-2.5 sm:gap-1 p-3 text-center">
                   {hasVal(player.jerseyNumber) && (
                     <span className="text-2xl md:text-3xl font-extrabold text-white font-mono-tabular leading-none">
                       #{player.jerseyNumber}
                     </span>
                   )}
                   {hasVal(player.position) && (
-                    <span className="text-sm font-bold text-[#EAB308] font-display">
+                    <span className="text-sm font-bold text-red-gradient font-display">
                       {player.position}
                     </span>
                   )}
@@ -162,17 +162,17 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                 } grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0`}
               >
                 {showNameBox && (
-                  <div className="bg-[#881616] border border-red-400/25 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <div className="bg-[#991B1B] border border-red-400/35 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 min-w-0">
                     {hasVal(player.name) && (
                       <div className="min-w-0">
-                        <span className="text-[11px] text-red-200/80 block">Player Name</span>
+                        <span className="text-[11px] text-red-100/90 block">Player Name</span>
                         <span className="text-base font-bold text-white font-display tracking-wide break-words">
                           {player.name}
                         </span>
                       </div>
                     )}
                     {showRoleBadge && (
-                      <span className="text-xs font-semibold text-[#FACC15] font-mono-tabular shrink-0">
+                      <span className="text-xs font-semibold text-white bg-black/35 px-2 py-0.5 rounded font-mono-tabular shrink-0">
                         {player.roleBadge}
                       </span>
                     )}
@@ -180,7 +180,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                 )}
 
                 {showBranchBox && (
-                  <div className="bg-[#142019] border border-white/10 rounded-xl px-4 py-2.5 flex items-center min-w-0">
+                  <div className="bg-[#141414] border border-white/10 rounded-xl px-4 py-2.5 flex items-center min-w-0">
                     <div className="min-w-0">
                       <span className="text-[11px] text-neutral-400 block">Branch of Service</span>
                       <span className="text-sm font-semibold text-white break-words">{player.branch}</span>
@@ -189,7 +189,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                 )}
 
                 {showPositionOrRankBox && (
-                  <div className="bg-[#142019] border border-white/10 rounded-xl px-4 py-2.5 flex items-center min-w-0">
+                  <div className="bg-[#141414] border border-white/10 rounded-xl px-4 py-2.5 flex items-center min-w-0">
                     <div className="min-w-0">
                       <span className="text-[11px] text-neutral-400 block">
                         {[
@@ -214,7 +214,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                 )}
 
                 {showEraOrHometownBox && (
-                  <div className="bg-[#142019] border border-white/10 rounded-xl px-4 py-2.5 flex items-center min-w-0">
+                  <div className="bg-[#141414] border border-white/10 rounded-xl px-4 py-2.5 flex items-center min-w-0">
                     <div className="min-w-0">
                       <span className="text-[11px] text-neutral-400 block">
                         {hasVal(player.yearsOfService) && hasVal(player.hometown)
@@ -250,11 +250,11 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
               } gap-4 sm:gap-5`}
             >
               {showJerseyPhoto && (
-                <div className="bg-[#101914] border border-white/10 rounded-xl overflow-hidden flex flex-col">
+                <div className="bg-[#121212] border border-white/10 rounded-xl overflow-hidden flex flex-col">
                   <SheetImage
                     src={player.jerseyPhotoUrl}
                     alt={player.name ? `${player.name} Jersey Portrait` : 'Jersey Portrait'}
-                    wrapperClassName="aspect-[4/3] sm:aspect-square w-full bg-[#090F0B] flex items-center justify-center overflow-hidden"
+                    wrapperClassName="aspect-[4/3] sm:aspect-square w-full bg-[#070707] flex items-center justify-center overflow-hidden"
                     className="w-full h-full object-cover"
                     hideWhenBroken={false}
                     onStatusChange={(s) => {
@@ -265,11 +265,11 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
               )}
 
               {showProfilePicture && (
-                <div className="bg-[#101914] border border-white/10 rounded-xl overflow-hidden flex flex-col">
+                <div className="bg-[#121212] border border-white/10 rounded-xl overflow-hidden flex flex-col">
                   <SheetImage
                     src={player.profilePictureUrl}
                     alt={player.name ? `${player.name} Profile Picture` : 'Profile Picture'}
-                    wrapperClassName="aspect-[4/3] sm:aspect-square w-full bg-[#090F0B] flex items-center justify-center overflow-hidden"
+                    wrapperClassName="aspect-[4/3] sm:aspect-square w-full bg-[#070707] flex items-center justify-center overflow-hidden"
                     className="w-full h-full object-cover"
                     hideWhenBroken={false}
                     onStatusChange={(s) => {
@@ -280,11 +280,11 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
               )}
 
               {showMilitaryPhoto && (
-                <div className="bg-[#101914] border border-white/10 rounded-xl overflow-hidden flex flex-col">
+                <div className="bg-[#121212] border border-white/10 rounded-xl overflow-hidden flex flex-col">
                   <SheetImage
                     src={player.militaryPhotoUrl}
                     alt={player.name ? `${player.name} Military Service` : 'Military Service'}
-                    wrapperClassName="aspect-[4/3] sm:aspect-square w-full bg-[#090F0B] flex items-center justify-center overflow-hidden"
+                    wrapperClassName="aspect-[4/3] sm:aspect-square w-full bg-[#070707] flex items-center justify-center overflow-hidden"
                     className="w-full h-full object-cover"
                     hideWhenBroken={false}
                     onStatusChange={(s) => {
@@ -298,10 +298,10 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
 
           {/* Player Bio, What the Warriors Means to Them & Hockey Experience */}
           {showBioOrMeaning && (
-            <div className="space-y-4 sm:space-y-5 bg-[#101914] border border-white/10 rounded-xl p-4 sm:p-5">
+            <div className="space-y-4 sm:space-y-5 bg-[#121212] border border-white/10 rounded-xl p-4 sm:p-5">
               {showBio && (
                 <div>
-                  <h3 className="text-sm font-bold text-[#EAB308] font-display uppercase tracking-wider mb-1.5">
+                  <h3 className="text-sm font-bold text-white font-display uppercase tracking-wider mb-1.5">
                     Player Bio
                   </h3>
                   <p className="text-sm text-neutral-200 leading-relaxed break-words">{player.bio}</p>
@@ -310,7 +310,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
 
               {showMeaning && (
                 <div className={showBio ? 'border-t border-white/10 pt-4' : ''}>
-                  <h3 className="text-sm font-bold text-[#EF4444] font-display uppercase tracking-wider mb-1.5">
+                  <h3 className="text-sm font-bold text-red-gradient font-display uppercase tracking-wider mb-1.5">
                     What the Warriors Means to Them
                   </h3>
                   <q className="text-sm text-neutral-200 leading-relaxed italic break-words block">
@@ -321,7 +321,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
 
               {showExperience && (
                 <div className={showBio || showMeaning ? 'border-t border-white/10 pt-4' : ''}>
-                  <h3 className="text-sm font-bold text-[#EAB308] font-display uppercase tracking-wider mb-1.5">
+                  <h3 className="text-sm font-bold text-white font-display uppercase tracking-wider mb-1.5">
                     Hockey Experience
                   </h3>
                   <p className="text-sm text-neutral-200 leading-relaxed break-words">{player.experience}</p>
@@ -332,10 +332,10 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
 
           {/* Player Profile Media Section */}
           {showMediaSection && (
-            <div className="bg-[#101914] border border-white/10 rounded-xl p-4 sm:p-5 space-y-4">
+            <div className="bg-[#121212] border border-white/10 rounded-xl p-4 sm:p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-base font-bold text-white font-display uppercase tracking-wide flex items-center gap-2">
-                  <Film className="w-4 h-4 text-[#EAB308] shrink-0" />
+                  <Film className="w-4 h-4 text-[#EF4444] shrink-0" />
                   <span>Player Media Section</span>
                 </h3>
                 <span className="text-xs text-neutral-400 font-mono-tabular">
@@ -347,9 +347,9 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                 {validMedia.map((media) => (
                   <div
                     key={media.id}
-                    className="bg-[#0B120E] border border-white/10 rounded-lg overflow-hidden flex flex-col justify-between"
+                    className="bg-[#0A0A0A] border border-white/10 rounded-lg overflow-hidden flex flex-col justify-between"
                   >
-                    <div className="aspect-video bg-[#142019] flex flex-col items-center justify-center text-center relative overflow-hidden">
+                    <div className="aspect-video bg-[#141414] flex flex-col items-center justify-center text-center relative overflow-hidden">
                       {media.type === 'video' ? (
                         <video
                           src={media.url}
@@ -381,14 +381,14 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                   alt="Garden State Warriors Crest"
                   width={40}
                   height={40}
-                  className="w-10 h-10 object-contain rounded-full shrink-0 p-1 bg-white border border-[#EAB308]/45"
+                  className="w-10 h-10 object-contain rounded-full shrink-0 p-1 bg-white border border-white/40"
                 />
                 <img
                   src={TEAM_LOGOS.redNjStickCrest}
                   alt="Warriors Outlined Logo"
                   width={40}
                   height={40}
-                  className="w-10 h-10 object-contain rounded-full shrink-0 p-1 bg-white border border-[#991B1B]/50"
+                  className="w-10 h-10 object-contain rounded-full shrink-0 p-1 bg-white border border-[#DC2626]/70"
                 />
               </div>
               <div className="min-w-0">

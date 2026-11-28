@@ -128,10 +128,10 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Verified Eligibility & Onboarding */}
-      <div className="bg-[#0F1913] border border-white/10 rounded-2xl p-4 sm:p-6 md:p-8 space-y-6">
+      <div className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-4 sm:p-6 md:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5 sm:pb-6">
           <div className="space-y-1.5 min-w-0">
-            <span className="text-xs font-mono-tabular text-[#EAB308] block">
+            <span className="text-xs font-mono-tabular text-red-gradient block">
               USA Hockey Warrior Discipline · Verified Veteran Roster
             </span>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white font-display uppercase tracking-wide">
@@ -149,22 +149,22 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
               alt="Garden State Warriors Crest"
               width={56}
               height={56}
-              className="w-12 h-12 sm:w-14 sm:h-14 object-contain rounded-full shrink-0 p-1 bg-white border border-[#EAB308]/45"
+              className="w-12 h-12 sm:w-14 sm:h-14 object-contain rounded-full shrink-0 p-1 bg-white border border-white/40"
             />
             <img
               src={TEAM_LOGOS.redNjStickCrest}
               alt="Garden State Warriors Outlined Logo"
               width={56}
               height={56}
-              className="w-12 h-12 sm:w-14 sm:h-14 object-contain rounded-full shrink-0 p-1 bg-white border border-[#991B1B]/50"
+              className="w-12 h-12 sm:w-14 sm:h-14 object-contain rounded-full shrink-0 p-1 bg-white border border-[#DC2626]/70"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-          <div className="bg-[#09100C] border border-white/10 rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="bg-[#090909] border border-white/10 rounded-xl p-4 sm:p-5 space-y-3">
             <h2 className="text-base font-bold text-white uppercase font-display tracking-wide flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#EAB308] shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-white shrink-0" />
               <span>Military Service Requirements</span>
             </h2>
             <ul className="text-xs md:text-sm text-neutral-300 space-y-2 list-disc list-inside leading-relaxed">
@@ -178,7 +178,7 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
             </ul>
           </div>
 
-          <div className="bg-[#09100C] border border-white/10 rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="bg-[#090909] border border-white/10 rounded-xl p-4 sm:p-5 space-y-3">
             <h2 className="text-base font-bold text-white uppercase font-display tracking-wide flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#EF4444] shrink-0" />
               <span>And One of the Following</span>
@@ -191,9 +191,9 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
               href="https://www.usahockey.com/warriorhockey"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-[#EAB308] hover:underline pt-1 font-medium"
+              className="inline-flex items-center gap-1.5 text-xs text-[#F87171] hover:underline pt-1 font-medium"
             >
-              <span>Official USA Hockey Warrior Eligibility Rules</span>
+              <span className="text-red-gradient">Official USA Hockey Warrior Eligibility Rules</span>
               <ExternalLink className="w-3.5 h-3.5 shrink-0" />
             </a>
           </div>
@@ -202,9 +202,9 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
         <hr className="border-white/10" />
 
         {/* Direct Website Player Application Form */}
-        <div className="bg-[#0A120E] border border-[#EAB308]/40 rounded-2xl p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6">
+        <div className="bg-[#0A0A0A] border border-[#DC2626]/45 rounded-2xl p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6">
           <div className="border-b border-white/10 pb-4 space-y-1">
-            <span className="text-xs text-[#EAB308] font-mono-tabular">
+            <span className="text-xs text-red-gradient font-mono-tabular">
               Player Registration
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-display uppercase tracking-wide">
@@ -245,7 +245,7 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="First Name"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#070C09] border border-white/15 text-sm text-white focus:border-[#EAB308] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#070707] border border-white/15 text-sm text-white focus:border-[#EF4444] focus:outline-none"
                 />
               </div>
 
@@ -263,7 +263,7 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="Last Name"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#070C09] border border-white/15 text-sm text-white focus:border-[#EAB308] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#070707] border border-white/15 text-sm text-white focus:border-[#EF4444] focus:outline-none"
                 />
               </div>
             </div>
@@ -282,7 +282,7 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
                   required
                   value={branch}
                   onChange={(e) => setBranch(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#070C09] border border-white/15 text-sm text-white focus:border-[#EAB308] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#070707] border border-white/15 text-sm text-white focus:border-[#EF4444] focus:outline-none"
                 >
                   <option value="">Select Branch...</option>
                   {MILITARY_BRANCHES.map((b) => (
@@ -307,7 +307,7 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="(555) 555-5555"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#070C09] border border-white/15 text-sm text-white focus:border-[#EAB308] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#070707] border border-white/15 text-sm text-white focus:border-[#EF4444] focus:outline-none"
                 />
               </div>
 
@@ -325,7 +325,7 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#070C09] border border-white/15 text-sm text-white focus:border-[#EAB308] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#070707] border border-white/15 text-sm text-white focus:border-[#EF4444] focus:outline-none"
                 />
               </div>
             </div>
@@ -343,15 +343,15 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
                       key={method}
                       className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-colors select-none ${
                         checked
-                          ? 'bg-[#EAB308]/15 border-[#EAB308] text-[#EAB308]'
-                          : 'bg-[#070C09] border-white/15 text-neutral-300 hover:border-white/30'
+                          ? 'bg-[#DC2626]/20 border-[#EF4444] text-white'
+                          : 'bg-[#070707] border-white/15 text-neutral-300 hover:border-white/30'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleContactMethod(method)}
-                        className="w-4 h-4 accent-[#EAB308] rounded"
+                        className="w-4 h-4 accent-[#DC2626] rounded"
                       />
                       <span className="uppercase tracking-wider">{method}</span>
                     </label>
@@ -375,7 +375,7 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
                 value={experience}
                 onChange={(e) => setExperience(e.target.value)}
                 placeholder="Tell us about your hockey experience (beginner, rec league, position played, years skating, etc.)..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#070C09] border border-white/15 text-sm text-white focus:border-[#EAB308] focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#070707] border border-white/15 text-sm text-white focus:border-[#EF4444] focus:outline-none"
               />
             </div>
 
@@ -393,12 +393,12 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
                 value={questionsInfo}
                 onChange={(e) => setQuestionsInfo(e.target.value)}
                 placeholder="Any questions, equipment needs, or additional information..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#070C09] border border-white/15 text-sm text-white focus:border-[#EAB308] focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#070707] border border-white/15 text-sm text-white focus:border-[#EF4444] focus:outline-none"
               />
             </div>
 
             {/* Google reCAPTCHA API Verification */}
-            <div className="p-4 rounded-xl bg-[#070C09] border border-white/10 space-y-2">
+            <div className="p-4 rounded-xl bg-[#070707] border border-white/10 space-y-2">
               <span className="block text-xs font-semibold text-neutral-200 uppercase tracking-wider">
                 Security Verification <span className="text-[#EF4444]">*</span>
               </span>
@@ -412,7 +412,7 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
               <div
                 className={`p-3.5 rounded-xl text-xs font-medium border ${
                   status.type === 'success'
-                    ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
+                    ? 'bg-white/10 border-white/35 text-white'
                     : 'bg-red-950/60 border-red-500/40 text-red-200'
                 }`}
               >
@@ -423,7 +423,7 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
             <button
               type="submit"
               disabled={submitting}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#EAB308] hover:bg-[#FACC15] disabled:opacity-50 text-[#070C09] font-extrabold text-xs uppercase tracking-wider transition-colors whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-50 text-white font-extrabold text-xs uppercase tracking-wider transition-colors whitespace-nowrap shrink-0"
             >
               {submitting ? 'Submitting Application...' : 'Submit Warrior Application'}
             </button>

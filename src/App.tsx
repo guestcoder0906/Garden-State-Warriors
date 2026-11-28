@@ -533,8 +533,8 @@ export default function App() {
   const renderLiveSocialViewingGrid = () => (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
       {/* 1. Instagram Live Scrollable Viewing iFrame (@njveteranhockey) */}
-      <div className="lg:col-span-7 bg-[#0D1611] border border-white/10 rounded-2xl overflow-hidden flex flex-col shadow-xl">
-        <div className="px-4 py-3 bg-[#09100C] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+      <div className="lg:col-span-7 bg-[#101010] border border-[#DC2626]/45 rounded-2xl overflow-hidden flex flex-col shadow-xl">
+        <div className="px-4 py-3 bg-[#090909] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <img
               src={TEAM_LOGOS.redNjStickCrest}
@@ -551,9 +551,9 @@ export default function App() {
             href={SOCIAL_LINKS.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-[#EAB308] hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+            className="text-xs text-[#F87171] hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
           >
-            <span>Open Instagram</span>
+            <span className="text-red-gradient">Open Instagram</span>
             <ExternalLink className="w-3 h-3" />
           </a>
         </div>
@@ -568,15 +568,15 @@ export default function App() {
       </div>
 
       {/* 2. Facebook Official Page & Events Viewer (Page ID 61594324051761) */}
-      <div className="lg:col-span-5 bg-[#0D1611] border border-white/10 rounded-2xl overflow-hidden flex flex-col justify-between shadow-xl">
-        <div className="px-4 py-3 bg-[#09100C] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+      <div className="lg:col-span-5 bg-[#101010] border border-[#DC2626]/45 rounded-2xl overflow-hidden flex flex-col justify-between shadow-xl">
+        <div className="px-4 py-3 bg-[#090909] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <img
               src={TEAM_LOGOS.greenGoldCrest}
               alt="Facebook Garden State Warriors"
               width={24}
               height={24}
-              className="w-6 h-6 rounded-full object-contain shrink-0 p-0.5 bg-white border border-[#EAB308]/40"
+              className="w-6 h-6 rounded-full object-contain shrink-0 p-0.5 bg-white border border-[#DC2626]/60"
             />
             <span className="text-xs font-bold text-white font-mono-tabular truncate">
               Facebook · Posts & Events
@@ -586,15 +586,15 @@ export default function App() {
             href={SOCIAL_LINKS.facebookUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-[#EAB308] hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+            className="text-xs text-[#F87171] hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
           >
-            <span>Open Facebook</span>
+            <span className="text-red-gradient">Open Facebook</span>
             <ExternalLink className="w-3 h-3" />
           </a>
         </div>
 
         {showFacebookPluginIframe ? (
-          <div className="w-full h-[440px] sm:h-[580px] bg-[#09100C] flex flex-col">
+          <div className="w-full h-[440px] sm:h-[580px] bg-[#090909] flex flex-col">
             <iframe
               title="Garden State Warriors Facebook Live Posts & Events"
               src={SOCIAL_LINKS.facebookEmbedUrl}
@@ -602,12 +602,12 @@ export default function App() {
               loading="lazy"
               allow="encrypted-media"
             />
-            <div className="p-2.5 bg-[#09100C] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-400">
+            <div className="p-2.5 bg-[#090909] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-400">
               <span>Note: Facebook requires an active Facebook login in your browser.</span>
               <button
                 type="button"
                 onClick={() => setShowFacebookPluginIframe(false)}
-                className="text-[#EAB308] hover:underline font-semibold whitespace-nowrap shrink-0"
+                className="text-red-gradient hover:underline font-semibold whitespace-nowrap shrink-0"
               >
                 Back to Feed Preview
               </button>
@@ -622,13 +622,13 @@ export default function App() {
                   alt="Garden State Warriors Facebook"
                   width={48}
                   height={48}
-                  className="w-12 h-12 rounded-full object-contain shrink-0 p-1 bg-white border border-white/20"
+                  className="w-12 h-12 rounded-full object-contain shrink-0 p-1 bg-white border border-white/25"
                 />
                 <div>
                   <h3 className="text-base font-bold text-white font-display uppercase">
                     {SOCIAL_LINKS.facebookName}
                   </h3>
-                  <p className="text-xs text-[#EAB308] font-mono-tabular">
+                  <p className="text-xs text-red-gradient font-mono-tabular">
                     Official Facebook Page & Events
                   </p>
                 </div>
@@ -639,7 +639,7 @@ export default function App() {
                 Hockey Club Inc. is a registered 501(c)(3) tax-exempt public charity.
               </p>
 
-              <div className="rounded-xl overflow-hidden border border-white/10 bg-[#070C09]">
+              <div className="rounded-xl overflow-hidden border border-white/10 bg-[#070707]">
                 <img
                   src={TEAM_LOGOS.instagramScreenshot}
                   alt="Garden State Warriors Social Feed Preview"
@@ -654,7 +654,7 @@ export default function App() {
                 href={SOCIAL_LINKS.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2.5 px-4 rounded-xl bg-[#EAB308] text-[#070C09] font-bold text-xs hover:bg-[#FACC15] transition-colors flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#DC2626] text-white font-bold text-xs hover:bg-[#B91C1C] transition-colors flex items-center justify-center gap-1.5"
               >
                 <span>View All Posts & Events on Facebook</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -674,9 +674,9 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#070C09] text-[#F4F6F4] selection:bg-[#EAB308] selection:text-[#070C09]">
+    <div className="min-h-screen flex flex-col bg-[#050505] text-white selection:bg-[#DC2626] selection:text-white">
       {/* SLEEK STICKY HEADER (Constrained to max-w-6xl so all single-line nav items fit cleanly) */}
-      <header className="sticky top-0 z-40 bg-[#070C09]/95 backdrop-blur-xl border-b border-white/[0.08]">
+      <header className="sticky top-0 z-40 bg-[#050505]/95 backdrop-blur-xl border-b border-white/[0.10]">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Crest & Name */}
           <button
@@ -690,7 +690,7 @@ export default function App() {
               width={36}
               height={36}
               loading="eager"
-              className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-full shrink-0 p-0.5 bg-white border border-[#EAB308]/50 transition-transform duration-200 group-hover:scale-105"
+              className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-full shrink-0 p-0.5 bg-white border border-[#DC2626]/65 transition-transform duration-200 group-hover:scale-105"
             />
             <span className="text-[13px] sm:text-base xl:text-lg font-extrabold tracking-wide sm:tracking-wider text-white font-display uppercase truncate">
               Garden State Warriors
@@ -707,8 +707,8 @@ export default function App() {
               onClick={() => navigateToSection('home')}
               className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
                 activeSection === 'home'
-                  ? 'border-[#EAB308] text-[#EAB308]'
-                  : 'border-transparent text-neutral-300 hover:text-white'
+                  ? 'border-[#EF4444] text-white'
+                  : 'border-transparent text-neutral-400 hover:text-white'
               }`}
             >
               Home
@@ -732,8 +732,8 @@ export default function App() {
                 }}
                 className={`flex items-center gap-1 whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors uppercase ${
                   activeSection === 'about'
-                    ? 'border-[#EAB308] text-[#EAB308]'
-                    : 'border-transparent text-neutral-300 hover:text-white'
+                    ? 'border-[#EF4444] text-white'
+                    : 'border-transparent text-neutral-400 hover:text-white'
                 }`}
               >
                 <span>About Us</span>
@@ -742,7 +742,7 @@ export default function App() {
 
               {aboutDropdownOpen && (
                 <div className="absolute left-0 top-full pt-2 w-52 z-50">
-                  <div className="bg-[#0D1611] border border-white/15 rounded-xl shadow-2xl py-1.5 overflow-hidden">
+                  <div className="bg-[#101010] border border-white/15 rounded-xl shadow-2xl py-1.5 overflow-hidden">
                     {(
                       [
                         { id: 'mission', label: 'Mission' },
@@ -757,7 +757,7 @@ export default function App() {
                         onClick={() => navigateToAboutSub(item.id)}
                         className={`w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center justify-between hover:bg-white/[0.06] transition-colors ${
                           activeSection === 'about' && aboutSubTab === item.id
-                            ? 'text-[#EAB308] bg-white/[0.04]'
+                            ? 'text-red-gradient bg-white/[0.04]'
                             : 'text-neutral-200'
                         }`}
                       >
@@ -774,8 +774,8 @@ export default function App() {
               onClick={() => navigateToSection('sponsors')}
               className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors uppercase ${
                 activeSection === 'sponsors'
-                  ? 'border-[#EAB308] text-[#EAB308]'
-                  : 'border-transparent text-neutral-300 hover:text-white'
+                  ? 'border-[#EF4444] text-white'
+                  : 'border-transparent text-neutral-400 hover:text-white'
               }`}
             >
               Sponsors
@@ -786,8 +786,8 @@ export default function App() {
               onClick={() => navigateToSection('events')}
               className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors uppercase ${
                 activeSection === 'events'
-                  ? 'border-[#EAB308] text-[#EAB308]'
-                  : 'border-transparent text-neutral-300 hover:text-white'
+                  ? 'border-[#EF4444] text-white'
+                  : 'border-transparent text-neutral-400 hover:text-white'
               }`}
             >
               Events
@@ -798,8 +798,8 @@ export default function App() {
               onClick={() => navigateToSection('donate')}
               className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors uppercase ${
                 activeSection === 'donate'
-                  ? 'border-[#EAB308] text-[#EAB308]'
-                  : 'border-transparent text-neutral-300 hover:text-white'
+                  ? 'border-[#EF4444] text-white'
+                  : 'border-transparent text-neutral-400 hover:text-white'
               }`}
             >
               Donate
@@ -810,8 +810,8 @@ export default function App() {
               onClick={() => navigateToSection('media')}
               className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors uppercase ${
                 activeSection === 'media'
-                  ? 'border-[#EAB308] text-[#EAB308]'
-                  : 'border-transparent text-neutral-300 hover:text-white'
+                  ? 'border-[#EF4444] text-white'
+                  : 'border-transparent text-neutral-400 hover:text-white'
               }`}
             >
               Media
@@ -822,8 +822,8 @@ export default function App() {
               onClick={() => navigateToSection('contact')}
               className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors uppercase ${
                 activeSection === 'contact'
-                  ? 'border-[#EAB308] text-[#EAB308]'
-                  : 'border-transparent text-neutral-300 hover:text-white'
+                  ? 'border-[#EF4444] text-white'
+                  : 'border-transparent text-neutral-400 hover:text-white'
               }`}
             >
               Contact
@@ -835,7 +835,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateToSection('become-warrior')}
-              className="px-2.5 sm:px-3.5 py-2 rounded-lg bg-[#EAB308] text-[#070C09] font-bold text-[11px] sm:text-xs hover:bg-[#FACC15] transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
+              className="px-2.5 sm:px-3.5 py-2 rounded-lg bg-[#DC2626] text-white font-bold text-[11px] sm:text-xs hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
             >
               Become a Warrior
             </button>
@@ -854,7 +854,7 @@ export default function App() {
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
           <div
-            className="lg:hidden bg-[#0B130E] border-b border-white/10 px-4 py-3 space-y-1 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain"
+            className="lg:hidden bg-[#0A0A0A] border-b border-white/10 px-4 py-3 space-y-1 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain"
             style={{ WebkitOverflowScrolling: 'touch' }}
           >
             <button
@@ -864,8 +864,8 @@ export default function App() {
             >
               Home
             </button>
-            <div className="pl-3 border-l border-[#EAB308]/40 space-y-1 py-1">
-              <span className="text-[11px] font-mono-tabular text-[#EAB308] uppercase block px-2">
+            <div className="pl-3 border-l border-[#EF4444]/50 space-y-1 py-1">
+              <span className="text-[11px] font-mono-tabular text-red-gradient uppercase block px-2">
                 About Us
               </span>
               <button
@@ -944,11 +944,11 @@ export default function App() {
         {activeSection === 'home' && (
           <div className="space-y-8 sm:space-y-12">
             {/* Dual Crest Team Header Banner (Side-by-side crests on mobile, 3-col on md+) */}
-            <section className="relative rounded-2xl bg-gradient-to-b from-[#112017] via-[#0C1610] to-[#09100C] border border-white/10 p-5 sm:p-8 shadow-2xl">
+            <section className="relative rounded-2xl bg-gradient-to-b from-[#360D0D] via-[#171111] to-[#0A0A0A] border border-[#DC2626]/45 p-5 sm:p-8 shadow-2xl">
               <div className="grid grid-cols-2 md:grid-cols-12 gap-4 sm:gap-6 items-center">
                 {/* Left Official Crest */}
                 <div className="col-span-1 md:col-span-3 order-1 flex justify-end md:justify-start">
-                  <div className="p-1.5 sm:p-2 rounded-full bg-white border-2 border-[#EAB308]/60 shadow-lg shrink-0">
+                  <div className="p-1.5 sm:p-2 rounded-full bg-white border-2 border-white/40 shadow-lg shrink-0">
                     <img
                       src={TEAM_LOGOS.greenGoldCrest}
                       alt="Garden State Warriors Primary Logo"
@@ -962,7 +962,7 @@ export default function App() {
 
                 {/* Right Official Crest (Outlined Variant) */}
                 <div className="col-span-1 md:col-span-3 order-2 md:order-3 flex justify-start md:justify-end">
-                  <div className="p-1.5 sm:p-2 rounded-full bg-white border-2 border-[#991B1B]/70 shadow-lg shrink-0">
+                  <div className="p-1.5 sm:p-2 rounded-full bg-white border-2 border-[#DC2626]/75 shadow-lg shrink-0">
                     <img
                       src={TEAM_LOGOS.redNjStickCrest}
                       alt="Garden State Warriors Outlined Logo"
@@ -976,7 +976,7 @@ export default function App() {
 
                 {/* Center Team Name & Identity */}
                 <div className="col-span-2 md:col-span-6 order-3 md:order-2 text-center space-y-2.5 min-w-0">
-                  <div className="text-[11px] font-mono-tabular text-[#EAB308] uppercase tracking-widest">
+                  <div className="text-[11px] font-mono-tabular text-red-gradient uppercase tracking-widest">
                     Est. 2026 · 501(c)(3) Public Charity · Federal EIN: 43-2191074
                   </div>
                   <h1
@@ -986,12 +986,12 @@ export default function App() {
                     Garden State Disabled Veterans Hockey Club Inc.
                   </h1>
                   <p className="text-xs sm:text-sm font-medium text-neutral-200">
-                    Operating as <span className="text-[#EAB308] font-semibold">Garden State Warriors Hockey Club</span>
+                    Operating as <span className="text-red-gradient font-semibold">Garden State Warriors Hockey Club</span>
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] text-neutral-400 font-mono-tabular">
                     <a
                       href="mailto:matthew@gswarriorshockey.com"
-                      className="text-neutral-200 hover:text-[#EAB308] transition-colors break-all"
+                      className="text-neutral-200 hover:text-red-gradient transition-colors break-all"
                     >
                       matthew@gswarriorshockey.com
                     </a>
@@ -1000,14 +1000,14 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => navigateToAboutSub('players')}
-                      className="px-4 py-2 min-h-[40px] rounded-lg bg-[#EAB308] text-[#070C09] font-bold text-xs hover:bg-[#FACC15] transition-colors"
+                      className="px-4 py-2 min-h-[40px] rounded-lg bg-white text-black font-bold text-xs hover:bg-neutral-200 transition-colors"
                     >
                       View Roster
                     </button>
                     <button
                       type="button"
                       onClick={() => navigateToSection('donate')}
-                      className="px-4 py-2 min-h-[40px] rounded-lg bg-[#881616] text-white font-bold text-xs hover:bg-[#991B1B] transition-colors inline-flex items-center gap-1.5"
+                      className="px-4 py-2 min-h-[40px] rounded-lg bg-[#DC2626] text-white font-bold text-xs hover:bg-[#B91C1C] transition-colors inline-flex items-center gap-1.5"
                     >
                       <Heart className="w-3.5 h-3.5" />
                       <span>Donate</span>
@@ -1021,7 +1021,7 @@ export default function App() {
             <section aria-label="Team Photos" className="space-y-3">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <span className="text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+                  <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                     Team Photos ({currentSlide + 1} / {activeHomeSlides.length})
                   </span>
                 </div>
@@ -1035,14 +1035,14 @@ export default function App() {
                           (prev) => (prev - 1 + activeHomeSlides.length) % activeHomeSlides.length
                         )
                       }
-                      className="p-1.5 rounded-lg bg-[#0E1712] border border-white/10 text-white hover:border-[#EAB308]"
+                      className="p-1.5 rounded-lg bg-[#101010] border border-white/10 text-white hover:border-[#EF4444]"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setAutoPlaySlides(!autoPlaySlides)}
-                      className="px-2.5 py-1 rounded-lg bg-[#0E1712] border border-white/10 text-[11px] text-neutral-300 hover:text-white font-mono-tabular"
+                      className="px-2.5 py-1 rounded-lg bg-[#101010] border border-white/10 text-[11px] text-neutral-300 hover:text-white font-mono-tabular"
                     >
                       {autoPlaySlides ? 'Pause' : 'Play'}
                     </button>
@@ -1052,7 +1052,7 @@ export default function App() {
                       onClick={() =>
                         setCurrentSlide((prev) => (prev + 1) % activeHomeSlides.length)
                       }
-                      className="p-1.5 rounded-lg bg-[#0E1712] border border-white/10 text-white hover:border-[#EAB308]"
+                      className="p-1.5 rounded-lg bg-[#101010] border border-white/10 text-white hover:border-[#EF4444]"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -1064,8 +1064,8 @@ export default function App() {
                 const slide = activeHomeSlides[currentSlide] || activeHomeSlides[0];
                 if (!slide) return null;
                 return (
-                  <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#122218] via-[#0C1610] to-[#140B0C] shadow-xl">
-                    <div className="relative bg-[#060B08] w-full h-[220px] sm:h-[380px] md:h-[440px] overflow-hidden">
+                  <div className="relative rounded-2xl overflow-hidden border border-[#DC2626]/45 bg-gradient-to-br from-[#190909] via-[#0D0D0D] to-[#070707] shadow-xl">
+                    <div className="relative bg-[#050505] w-full h-[220px] sm:h-[380px] md:h-[440px] overflow-hidden">
                       {activeHomeSlides.map((s, idx) => {
                         const isActive = idx === currentSlide;
                         return (
@@ -1082,12 +1082,12 @@ export default function App() {
                                 alt={s.title || s.caption || `Garden State Warriors Team Photo ${idx + 1}`}
                                 loading="eager"
                                 fetchPriority={isActive ? 'high' : 'low'}
-                                wrapperClassName="w-full h-full flex items-center justify-center overflow-hidden bg-[#060B08]"
+                                wrapperClassName="w-full h-full flex items-center justify-center overflow-hidden bg-[#050505]"
                                 className="w-full h-full object-contain"
                               />
                             ) : (
                               <div className="py-12 px-6 flex flex-col items-center justify-center text-center">
-                                <Camera className="w-8 h-8 text-[#EAB308] mb-2" />
+                                <Camera className="w-8 h-8 text-[#EF4444] mb-2" />
                               </div>
                             )}
                           </div>
@@ -1096,12 +1096,12 @@ export default function App() {
                     </div>
 
                     {(slide.title || slide.caption || slide.tag || slide.dateLabel || activeHomeSlides.length > 1) && (
-                      <div className="p-4 sm:p-5 bg-[#0A110D]/95 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="p-4 sm:p-5 bg-[#0A0A0A]/95 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-1">
                           {(slide.tag || slide.dateLabel) && (
                             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-tabular text-neutral-400">
                               {slide.tag && (
-                                <span className="text-[#EAB308] font-semibold">{slide.tag}</span>
+                                <span className="text-red-gradient font-semibold">{slide.tag}</span>
                               )}
                               {slide.tag && slide.dateLabel && <span aria-hidden="true">·</span>}
                               {slide.dateLabel && <span>{slide.dateLabel}</span>}
@@ -1132,7 +1132,7 @@ export default function App() {
                                 onClick={() => setCurrentSlide(idx)}
                                 className={`h-1.5 rounded-full transition-all ${
                                   idx === currentSlide
-                                    ? 'w-7 bg-[#EAB308]'
+                                    ? 'w-7 bg-[#DC2626]'
                                     : 'w-2 bg-white/25 hover:bg-white/50'
                                 }`}
                               />
@@ -1147,7 +1147,7 @@ export default function App() {
             </section>
 
             {/* UNDERNEATH SLIDE DECK: OFFICIAL MISSION STATEMENT & 501(c)(3) VERIFICATION */}
-            <section className="bg-[#0D1611] border border-white/10 rounded-2xl p-6 sm:p-8 text-center space-y-6">
+            <section className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-6 sm:p-8 text-center space-y-6">
               <div className="max-w-3xl mx-auto space-y-4">
                 <h2
                   className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white font-display uppercase tracking-wide"
@@ -1155,10 +1155,10 @@ export default function App() {
                 >
                   Veteran Hockey, run by veterans.
                 </h2>
-                <p className="text-sm sm:text-base text-[#EAB308] font-semibold leading-relaxed">
+                <p className="text-sm sm:text-base text-red-gradient font-semibold leading-relaxed">
                   Garden State Disabled Veterans Hockey Club Inc. (operating as Garden State Warriors Hockey Club) · 501(c)(3) Public Charity · Federal EIN: 43-2191074
                 </p>
-                <div className="space-y-3 text-left text-sm text-neutral-200 leading-relaxed bg-[#080E0B] border border-white/[0.08] rounded-xl p-5 sm:p-6">
+                <div className="space-y-3 text-left text-sm text-neutral-200 leading-relaxed bg-[#090909] border border-white/[0.08] rounded-xl p-5 sm:p-6">
                   <p>
                     The Garden State Disabled Veterans Hockey Club is a veteran/player-led 501(c)(3) nonprofit dedicated to empowering disabled veterans through the sport of hockey. Founded on the principles that this is the players’ team and every voice matters, we foster an environment of respect, accountability, trust, transparency and shared ownership. On the ice we compete. Off the ice we support. Together we continue our mission of service — to each other.
                   </p>
@@ -1169,7 +1169,7 @@ export default function App() {
                 <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-neutral-400 font-mono-tabular pt-1">
                   <a
                     href="mailto:matthew@gswarriorshockey.com"
-                    className="text-[#EAB308] hover:underline"
+                    className="text-red-gradient hover:underline"
                   >
                     matthew@gswarriorshockey.com
                   </a>
@@ -1182,9 +1182,9 @@ export default function App() {
                   {MILITARY_BRANCHES.map((b) => (
                     <div
                       key={b.id}
-                      className="bg-[#080E0B] border border-white/[0.08] rounded-xl p-3 flex flex-col items-center justify-center text-center gap-1.5"
+                      className="bg-[#090909] border border-white/[0.08] rounded-xl p-3 flex flex-col items-center justify-center text-center gap-1.5"
                     >
-                      <MilitaryBranchCrest branchId={b.id} className="w-11 h-11" />
+                      <MilitaryBranchCrest branchId={b.id} className="w-12 h-12" />
                       <span className="text-xs font-bold text-white font-display uppercase tracking-wider">
                         {b.name}
                       </span>
@@ -1199,20 +1199,20 @@ export default function App() {
             {isSheetLoading && sponsors.length === 0 && (
               <div
                 aria-label="Loading Sponsors"
-                className="bg-[#0D1611] border border-white/10 rounded-2xl p-6 flex items-center justify-center gap-2.5 text-neutral-300"
+                className="bg-[#101010] border border-white/10 rounded-2xl p-6 flex items-center justify-center gap-2.5 text-neutral-300"
               >
-                <Loader2 className="w-5 h-5 text-[#EAB308] animate-spin" />
+                <Loader2 className="w-5 h-5 text-[#EF4444] animate-spin" />
                 <span className="text-xs font-mono-tabular">Loading verified sponsors...</span>
               </div>
             )}
             {sponsors.length > 0 && (
               <section
                 aria-label="Sponsors and Supporters"
-                className="bg-[#0D1611] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-5"
+                className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-6 sm:p-8 space-y-5"
               >
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
                   <div className="space-y-1">
-                    <span className="text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+                    <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                       501(c)(3) Partners
                     </span>
                     <h2 className="text-2xl sm:text-3xl font-bold text-white font-display uppercase">
@@ -1231,7 +1231,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={navigateToSponsorForm}
-                      className="px-3.5 py-2 rounded-lg bg-[#EAB308] hover:bg-[#FACC15] text-[#070C09] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
+                      className="px-3.5 py-2 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
                     >
                       Become a Sponsor
                     </button>
@@ -1245,12 +1245,12 @@ export default function App() {
                     return (
                       <div
                         key={sp.id}
-                        className="bg-[#080E0B] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between gap-3"
+                        className="bg-[#090909] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between gap-3"
                       >
                         {hasTextInfo && (
                           <div className="space-y-1.5">
                             {sp.tier && (
-                              <span className="text-[11px] font-mono-tabular text-[#EAB308] block">
+                              <span className="text-[11px] font-mono-tabular text-red-gradient block">
                                 {sp.tier}
                               </span>
                             )}
@@ -1269,9 +1269,9 @@ export default function App() {
                                 href={normalizeWebsiteUrl(sp.website)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs text-[#EAB308] hover:underline pt-1"
+                                className="inline-flex items-center gap-1 text-xs text-[#F87171] hover:underline pt-1"
                               >
-                                <span>Visit Website</span>
+                                <span className="text-red-gradient">Visit Website</span>
                                 <ExternalLink className="w-3 h-3" />
                               </a>
                             )}
@@ -1300,7 +1300,7 @@ export default function App() {
                 href="https://www.interserver.net"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-neutral-400 hover:text-[#EAB308] transition-colors font-mono-tabular underline underline-offset-4"
+                className="text-xs text-neutral-400 hover:text-red-gradient transition-colors font-mono-tabular underline underline-offset-4"
               >
                 Powered by InterServer
               </a>
@@ -1314,9 +1314,9 @@ export default function App() {
         {activeSection === 'about' && (
           <div className="space-y-8">
             {/* About Us Sub-Navigation Bar */}
-            <div className="bg-[#0D1611] border border-white/10 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="bg-[#101010] border border-white/10 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
-                <span className="text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+                <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                   About Us · Garden State Warriors
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-display uppercase">
@@ -1327,7 +1327,7 @@ export default function App() {
                 </h1>
               </div>
 
-              <div className="w-full sm:w-auto flex flex-wrap items-center gap-1.5 bg-[#070C09] p-1 rounded-lg border border-white/10">
+              <div className="w-full sm:w-auto flex flex-wrap items-center gap-1.5 bg-[#070707] p-1 rounded-lg border border-white/10">
                 {(
                   [
                     { id: 'mission', label: 'Mission' },
@@ -1342,7 +1342,7 @@ export default function App() {
                     onClick={() => setAboutSubTab(tab.id)}
                     className={`px-3 py-2 min-h-[36px] rounded-md text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
                       aboutSubTab === tab.id
-                        ? 'bg-[#EAB308] text-[#070C09]'
+                        ? 'bg-white text-black'
                         : 'text-neutral-300 hover:text-white'
                     }`}
                   >
@@ -1356,17 +1356,17 @@ export default function App() {
                 ABOUT SUB-TAB 1: MISSION
                --------------------------------------------------------------- */}
             {aboutSubTab === 'mission' && (
-              <div className="bg-[#0D1611] border border-white/10 rounded-2xl p-5 sm:p-10 space-y-6 max-w-3xl mx-auto">
+              <div className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-5 sm:p-10 space-y-6 max-w-3xl mx-auto">
                 <div className="flex items-center gap-3">
                   <img
                     src={TEAM_LOGOS.greenGoldCrest}
                     alt="Garden State Warriors Crest"
                     width={48}
                     height={48}
-                    className="w-12 h-12 object-contain rounded-full shrink-0 p-1 bg-white border border-[#EAB308]/45"
+                    className="w-12 h-12 object-contain rounded-full shrink-0 p-1 bg-white border border-[#DC2626]/70"
                   />
                   <div>
-                    <span className="text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+                    <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                       501(c)(3) Public Charity
                     </span>
                     <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-display uppercase">
@@ -1375,7 +1375,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="p-6 rounded-xl bg-[#070C09] border border-[#EAB308]/40 space-y-4">
+                <div className="p-6 rounded-xl bg-[#070707] border border-[#DC2626]/45 space-y-4">
                   <p className="text-sm sm:text-base text-neutral-100 leading-relaxed">
                     The Garden State Disabled Veterans Hockey Club is a veteran/player-led 501(c)(3) nonprofit dedicated to empowering disabled veterans through the sport of hockey. Founded on the principles that this is the players’ team and every voice matters, we foster an environment of respect, accountability, trust, transparency and shared ownership. On the ice we compete. Off the ice we support. Together we continue our mission of service — to each other.
                   </p>
@@ -1385,12 +1385,12 @@ export default function App() {
                 </div>
 
                 <div className="text-xs text-neutral-300 leading-relaxed space-y-1 pt-1">
-                  <p className="font-semibold text-[#EAB308]">
+                  <p className="font-semibold text-white">
                     Garden State Disabled Veterans Hockey Club Inc. (operating as Garden State Warriors Hockey Club)
                   </p>
                   <p className="font-mono-tabular text-neutral-400">
                     501(c)(3) Public Charity · Federal EIN: 43-2191074 ·{' '}
-                    <a href="mailto:matthew@gswarriorshockey.com" className="text-[#EAB308] hover:underline">
+                    <a href="mailto:matthew@gswarriorshockey.com" className="text-red-gradient hover:underline">
                       matthew@gswarriorshockey.com
                     </a>
                   </p>
@@ -1406,16 +1406,16 @@ export default function App() {
                 {isSheetLoading && boardMembers.length === 0 && coaches.length === 0 && (
                   <div
                     aria-label="Loading Board and Staff"
-                    className="bg-[#0D1611] border border-white/10 rounded-2xl p-10 flex items-center justify-center gap-3 text-neutral-300"
+                    className="bg-[#101010] border border-white/10 rounded-2xl p-10 flex items-center justify-center gap-3 text-neutral-300"
                   >
-                    <Loader2 className="w-6 h-6 text-[#EAB308] animate-spin" />
+                    <Loader2 className="w-6 h-6 text-[#EF4444] animate-spin" />
                     <span className="text-xs font-mono-tabular">Loading Board and Staff...</span>
                   </div>
                 )}
                 {boardMembers.length > 0 && (
                   <section className="space-y-5">
                     <div className="text-center max-w-xl mx-auto space-y-1">
-                      <h2 className="text-2xl sm:text-3xl font-extrabold text-[#EAB308] font-display uppercase tracking-wide">
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-display uppercase tracking-wide">
                         Board of Directors
                       </h2>
                     </div>
@@ -1424,20 +1424,20 @@ export default function App() {
                       {boardMembers.map((member) => (
                         <div
                           key={member.id}
-                          className="bg-[#0D1611] border border-white/10 rounded-2xl overflow-hidden flex flex-col justify-between"
+                          className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl overflow-hidden flex flex-col justify-between"
                         >
                           {member.photoUrl && (
                             <SheetImage
                               src={member.photoUrl}
                               alt={member.name || member.role || 'Board Member'}
-                              wrapperClassName="aspect-square bg-[#080E0B] overflow-hidden"
+                              wrapperClassName="aspect-square bg-[#090909] overflow-hidden"
                               className="w-full h-full object-cover"
                             />
                           )}
 
-                          <div className="p-4 text-center space-y-1.5 bg-[#0A110D] flex-1 flex flex-col justify-center">
+                          <div className="p-4 text-center space-y-1.5 bg-[#0B0B0B] flex-1 flex flex-col justify-center">
                             {member.role && (
-                              <span className="text-xs font-bold text-[#EAB308] uppercase font-display tracking-wider block">
+                              <span className="text-xs font-bold text-red-gradient uppercase font-display tracking-wider block">
                                 {member.role}
                               </span>
                             )}
@@ -1470,7 +1470,7 @@ export default function App() {
                     }`}
                   >
                     <div className="text-center max-w-xl mx-auto space-y-1">
-                      <h2 className="text-2xl sm:text-3xl font-extrabold text-[#EF4444] font-display uppercase tracking-wide">
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-red-gradient font-display uppercase tracking-wide">
                         Coaches
                       </h2>
                     </div>
@@ -1479,20 +1479,20 @@ export default function App() {
                       {coaches.map((coach) => (
                         <div
                           key={coach.id}
-                          className="bg-[#0D1611] border border-white/10 rounded-2xl overflow-hidden flex flex-col justify-between"
+                          className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl overflow-hidden flex flex-col justify-between"
                         >
                           {coach.photoUrl && (
                             <SheetImage
                               src={coach.photoUrl}
                               alt={coach.name || coach.role || 'Coach'}
-                              wrapperClassName="aspect-square bg-[#080E0B] overflow-hidden"
+                              wrapperClassName="aspect-square bg-[#090909] overflow-hidden"
                               className="w-full h-full object-cover"
                             />
                           )}
 
-                          <div className="p-4 text-center space-y-1.5 bg-[#0A110D] flex-1 flex flex-col justify-center">
+                          <div className="p-4 text-center space-y-1.5 bg-[#0B0B0B] flex-1 flex flex-col justify-center">
                             {coach.role && (
-                              <span className="text-xs font-bold text-red-300 uppercase font-display tracking-wider block">
+                              <span className="text-xs font-bold text-red-gradient uppercase font-display tracking-wider block">
                                 {coach.role}
                               </span>
                             )}
@@ -1540,9 +1540,9 @@ export default function App() {
                 {isSheetLoading && players.length === 0 && (
                   <div
                     aria-label="Loading Players"
-                    className="bg-[#0D1611] border border-white/10 rounded-2xl p-10 flex items-center justify-center gap-3 text-neutral-300"
+                    className="bg-[#101010] border border-white/10 rounded-2xl p-10 flex items-center justify-center gap-3 text-neutral-300"
                   >
-                    <Loader2 className="w-6 h-6 text-[#EAB308] animate-spin" />
+                    <Loader2 className="w-6 h-6 text-[#EF4444] animate-spin" />
                     <span className="text-xs font-mono-tabular">Loading Players & Roster...</span>
                   </div>
                 )}
@@ -1550,7 +1550,7 @@ export default function App() {
                 {fourCaptains.length > 0 && (
                   <section className="space-y-5">
                     <div className="border-b border-white/10 pb-3">
-                      <span className="text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+                      <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                         Team Leadership
                       </span>
                       <h2 className="text-2xl font-bold text-white font-display uppercase mt-0.5">
@@ -1562,7 +1562,7 @@ export default function App() {
                       {fourCaptains.map((cap) => (
                         <div
                           key={cap.id}
-                          className="bg-[#0D1611] border border-white/10 hover:border-[#EAB308]/40 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors"
+                          className="bg-[#101010] border border-[#DC2626]/45 hover:border-[#EF4444]/80 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors"
                         >
                           <div>
                             <PlayerPhotoPair
@@ -1577,7 +1577,7 @@ export default function App() {
                             <div className="p-4 space-y-1.5">
                               {(cap.roleBadge && cap.roleBadge !== 'None' && cap.roleBadge !== 'Player') ||
                               cap.jerseyNumber ? (
-                                <span className="text-xs font-bold text-[#EAB308] font-mono-tabular uppercase block">
+                                <span className="text-xs font-bold text-red-gradient font-mono-tabular uppercase block">
                                   {[
                                     cap.roleBadge &&
                                     cap.roleBadge !== 'None' &&
@@ -1603,7 +1603,7 @@ export default function App() {
                             </div>
                           </div>
 
-                          <div className="px-4 py-3 border-t border-white/10 bg-[#0A110D] flex items-center justify-between gap-2">
+                          <div className="px-4 py-3 border-t border-white/10 bg-[#0B0B0B] flex items-center justify-between gap-2">
                             <span className="text-[11px] text-neutral-400 font-mono-tabular min-w-0 truncate">
                               {[cap.position, cap.rank, cap.tierTab].filter(Boolean).join(' · ')}
                             </span>
@@ -1611,7 +1611,7 @@ export default function App() {
                               type="button"
                               aria-label={`View Captain Profile for ${cap.name || 'Captain'}`}
                               onClick={() => setSelectedPlayerProfile(cap)}
-                              className="px-3 py-1.5 min-h-[36px] rounded-lg bg-white/10 hover:bg-[#EAB308] hover:text-[#070C09] text-xs font-bold text-white transition-colors whitespace-nowrap shrink-0"
+                              className="px-3 py-1.5 min-h-[36px] rounded-lg bg-white/10 hover:bg-[#DC2626] hover:text-white text-xs font-bold text-white transition-colors whitespace-nowrap shrink-0"
                             >
                               View Profile
                             </button>
@@ -1624,9 +1624,9 @@ export default function App() {
 
                 {/* Part B: Player Testimonies (Only rendered when WhatWarriorMeans cells are non-empty) */}
                 {threeTestimonies.length > 0 && (
-                  <section className="space-y-5 bg-[#0D1611] border border-white/10 rounded-2xl p-6">
+                  <section className="space-y-5 bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-6">
                     <div className="border-b border-white/10 pb-3">
-                      <span className="text-[11px] text-[#EF4444] font-mono-tabular uppercase tracking-wider">
+                      <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                         What the Warriors Means
                       </span>
                       <h2 className="text-2xl font-bold text-white font-display uppercase mt-0.5">
@@ -1638,7 +1638,7 @@ export default function App() {
                       {threeTestimonies.map((testimonyPlayer, idx) => (
                         <div
                           key={testimonyPlayer.id}
-                          className="bg-[#080E0B] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between space-y-4"
+                          className="bg-[#090909] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between space-y-4"
                         >
                           <div className="space-y-2.5">
                             <div className="flex items-center gap-2.5">
@@ -1649,7 +1649,7 @@ export default function App() {
                                 alt={testimonyPlayer.name || 'Warrior'}
                               />
                               <div>
-                                <span className="text-[11px] text-[#EAB308] font-mono-tabular block">
+                                <span className="text-[11px] text-red-gradient font-mono-tabular block">
                                   Testimony 0{idx + 1}
                                 </span>
                                 {testimonyPlayer.name && (
@@ -1676,7 +1676,7 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => setSelectedPlayerProfile(testimonyPlayer)}
-                              className="text-xs font-bold text-[#EAB308] hover:underline"
+                              className="text-xs font-bold text-red-gradient hover:underline"
                             >
                               View Profile →
                             </button>
@@ -1692,7 +1692,7 @@ export default function App() {
                   <section className="space-y-5">
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-3">
                       <div>
-                        <span className="text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+                        <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                           Auto-Updated from Google Sheets
                         </span>
                         <h2 className="text-2xl font-bold text-white font-display uppercase mt-0.5">
@@ -1708,14 +1708,14 @@ export default function App() {
                           onChange={(e) => setPlayerSearchQuery(e.target.value)}
                           placeholder="Search player, #number, position..."
                           aria-label="Search players"
-                          className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#0D1611] border border-white/15 text-xs text-white focus:border-[#EAB308] focus:outline-none"
+                          className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#101010] border border-white/15 text-xs text-white focus:border-[#EF4444] focus:outline-none"
                         />
                       </div>
                     </div>
 
                     {/* Sheet Tabs & Positions Filters (Only rendered if tabs or positions exist) */}
                     {(dynamicTabs.length > 0 || availableRanks.length > 1) && (
-                      <div className="space-y-2.5 bg-[#0D1611] border border-white/10 rounded-xl p-3.5">
+                      <div className="space-y-2.5 bg-[#101010] border border-white/10 rounded-xl p-3.5">
                         {dynamicTabs.length > 0 && (
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="text-[11px] text-neutral-400 font-mono-tabular mr-1.5">
@@ -1728,8 +1728,8 @@ export default function App() {
                                 onClick={() => setSelectedTierTab(tab)}
                                 className={`px-2.5 py-1 rounded-md text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
                                   selectedTierTab === tab
-                                    ? 'bg-[#EAB308] text-[#070C09]'
-                                    : 'bg-[#070C09] text-neutral-300 hover:text-white'
+                                    ? 'bg-white text-black'
+                                    : 'bg-[#070707] text-neutral-300 hover:text-white'
                                 }`}
                               >
                                 {tab === 'All' ? 'All Tabs' : tab}
@@ -1754,8 +1754,8 @@ export default function App() {
                                 onClick={() => setSelectedRankFilter(rk)}
                                 className={`px-2.5 py-1 rounded text-xs font-mono-tabular transition-colors whitespace-nowrap shrink-0 ${
                                   selectedRankFilter === rk
-                                    ? 'bg-[#881616] text-white font-bold'
-                                    : 'bg-[#070C09] text-neutral-300 hover:text-white'
+                                    ? 'bg-[#DC2626] text-white font-bold'
+                                    : 'bg-[#070707] text-neutral-300 hover:text-white'
                                 }`}
                               >
                                 {rk === 'All' ? 'All Positions' : rk}
@@ -1771,7 +1771,7 @@ export default function App() {
                       {filteredPlayers.map((player) => (
                         <div
                           key={player.id}
-                          className="bg-[#0D1611] border border-white/10 hover:border-[#EAB308]/40 rounded-2xl overflow-hidden flex flex-col justify-between transition-all"
+                          className="bg-[#101010] border border-[#DC2626]/45 hover:border-[#EF4444]/80 rounded-2xl overflow-hidden flex flex-col justify-between transition-all"
                         >
                           <div>
                             <PlayerPhotoPair
@@ -1821,7 +1821,7 @@ export default function App() {
                             </div>
                           </div>
 
-                          <div className="px-4 py-3 bg-[#0A110D] border-t border-white/10 flex items-center justify-between gap-2">
+                          <div className="px-4 py-3 bg-[#0B0B0B] border-t border-white/10 flex items-center justify-between gap-2">
                             <span className="text-[11px] text-neutral-400 font-mono-tabular min-w-0 truncate">
                               {player.roleBadge &&
                               player.roleBadge !== 'None' &&
@@ -1833,7 +1833,7 @@ export default function App() {
                               type="button"
                               aria-label={`View Roster Profile for ${player.name || 'Player'}`}
                               onClick={() => setSelectedPlayerProfile(player)}
-                              className="px-3 py-1.5 min-h-[36px] rounded-lg bg-[#EAB308] text-[#070C09] text-xs font-bold hover:bg-[#FACC15] transition-colors whitespace-nowrap shrink-0"
+                              className="px-3 py-1.5 min-h-[36px] rounded-lg bg-[#DC2626] text-white text-xs font-bold hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0"
                             >
                               View Profile
                             </button>
@@ -1852,17 +1852,17 @@ export default function App() {
             {aboutSubTab === 'fans' && isSheetLoading && fans.length === 0 && (
               <div
                 aria-label="Loading Fans"
-                className="bg-[#0D1611] border border-white/10 rounded-2xl p-10 flex items-center justify-center gap-3 text-neutral-300"
+                className="bg-[#101010] border border-white/10 rounded-2xl p-10 flex items-center justify-center gap-3 text-neutral-300"
               >
-                <Loader2 className="w-6 h-6 text-[#EAB308] animate-spin" />
+                <Loader2 className="w-6 h-6 text-[#EF4444] animate-spin" />
                 <span className="text-xs font-mono-tabular">Loading Fans...</span>
               </div>
             )}
             {aboutSubTab === 'fans' && fans.length > 0 && (
               <div className="space-y-6">
-                <div className="bg-[#0D1611] border border-white/10 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <span className="text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+                    <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                       Friends, Families & Pets of the Team
                     </span>
                     <h2 className="text-2xl font-bold text-white font-display uppercase">
@@ -1878,8 +1878,8 @@ export default function App() {
                         onClick={() => setFanCategoryFilter(cat)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                           fanCategoryFilter === cat
-                            ? 'bg-[#EAB308] text-[#070C09]'
-                            : 'bg-[#070C09] text-neutral-300 hover:text-white border border-white/10'
+                            ? 'bg-white text-black'
+                            : 'bg-[#070707] text-neutral-300 hover:text-white border border-white/10'
                         }`}
                       >
                         {cat === 'All' ? 'All' : cat}
@@ -1892,19 +1892,19 @@ export default function App() {
                   {filteredFans.map((fan) => (
                     <div
                       key={fan.id}
-                      className="bg-[#0D1611] border border-white/10 rounded-2xl overflow-hidden flex flex-col justify-between"
+                      className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl overflow-hidden flex flex-col justify-between"
                     >
                       {fan.photoUrl && (
                         <SheetImage
                           src={fan.photoUrl}
                           alt={fan.title || 'Fan Photo'}
-                          wrapperClassName="aspect-video bg-[#080E0B] overflow-hidden"
+                          wrapperClassName="aspect-video bg-[#090909] overflow-hidden"
                           className="w-full h-full object-cover"
                         />
                       )}
-                      <div className="p-4 space-y-1.5 bg-[#0A110D] flex-1">
+                      <div className="p-4 space-y-1.5 bg-[#0B0B0B] flex-1">
                         {(fan.roleLabel || fan.category) && (
-                          <div className="text-[11px] text-[#EAB308] font-mono-tabular">
+                          <div className="text-[11px] text-red-gradient font-mono-tabular">
                             {fan.roleLabel || fan.category}
                           </div>
                         )}
@@ -1940,7 +1940,7 @@ export default function App() {
         {activeSection === 'events' && (
           <div className="max-w-4xl mx-auto space-y-10">
             <div className="text-center max-w-2xl mx-auto space-y-2">
-              <span className="text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+              <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                 Team Schedule & Appearances
               </span>
               <h1 className="text-3xl sm:text-4xl font-extrabold text-white font-display uppercase tracking-wide">
@@ -1955,9 +1955,9 @@ export default function App() {
             {isSheetLoading && upcomingEvents.length === 0 && pastEventsList.length === 0 && (
               <div
                 aria-label="Loading Event Listings"
-                className="bg-[#0D1611] border border-white/10 rounded-2xl p-8 flex items-center justify-center gap-3 text-neutral-300"
+                className="bg-[#101010] border border-white/10 rounded-2xl p-8 flex items-center justify-center gap-3 text-neutral-300"
               >
-                <Loader2 className="w-5 h-5 text-[#EAB308] animate-spin" />
+                <Loader2 className="w-5 h-5 text-[#EF4444] animate-spin" />
                 <span className="text-xs font-mono-tabular">Loading Event Listings...</span>
               </div>
             )}
@@ -1966,7 +1966,7 @@ export default function App() {
             <section aria-labelledby="upcoming-events-heading" className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-white/10 pb-3">
                 <div>
-                  <span className="text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider block">
+                  <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider block">
                     On the Calendar
                   </span>
                   <h2
@@ -1989,7 +1989,7 @@ export default function App() {
                   {upcomingEvents.map((ev) => (
                     <article
                       key={ev.id}
-                      className="bg-[#111915] border border-white/10 rounded-2xl overflow-hidden shadow-lg"
+                      className="bg-[#121212] border border-[#DC2626]/45 rounded-2xl overflow-hidden shadow-lg"
                     >
                       {(ev.imageUrl || ev.title || ev.date || ev.time || ev.location || ev.category) && (
                         <div className="p-5 flex items-start sm:items-center gap-4">
@@ -2005,7 +2005,7 @@ export default function App() {
                             {(ev.category || ev.date || ev.time) && (
                               <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-tabular">
                                 {ev.category && (
-                                  <span className="text-[#EAB308] uppercase font-bold">
+                                  <span className="text-red-gradient uppercase font-bold">
                                     {ev.category}
                                   </span>
                                 )}
@@ -2027,9 +2027,9 @@ export default function App() {
                               </h3>
                             )}
                             {ev.location && (
-                              <p className="text-xs text-[#EAB308] flex items-center gap-1 font-mono-tabular">
+                              <p className="text-xs text-[#F87171] flex items-center gap-1 font-mono-tabular">
                                 <MapPin className="w-3.5 h-3.5 shrink-0" />
-                                <span>{ev.location}</span>
+                                <span className="text-red-gradient">{ev.location}</span>
                               </p>
                             )}
                           </div>
@@ -2048,9 +2048,9 @@ export default function App() {
                               href={ev.externalUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EAB308] hover:underline"
+                              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F87171] hover:underline"
                             >
-                              <span>Event Details</span>
+                              <span className="text-red-gradient">Event Details</span>
                               <ExternalLink className="w-3.5 h-3.5" />
                             </a>
                           )}
@@ -2061,7 +2061,7 @@ export default function App() {
                 </div>
               ) : (
                 !isSheetLoading && (
-                  <div className="bg-[#0D1611] border border-white/10 rounded-2xl p-6 text-center text-xs sm:text-sm text-neutral-300 font-mono-tabular">
+                  <div className="bg-[#101010] border border-white/10 rounded-2xl p-6 text-center text-xs sm:text-sm text-neutral-300 font-mono-tabular">
                     No upcoming events are currently scheduled. Check back soon for upcoming games,
                     tournaments, and team appearances.
                   </div>
@@ -2095,7 +2095,7 @@ export default function App() {
                   {pastEventsList.map((ev) => (
                     <article
                       key={ev.id}
-                      className="bg-[#0C130F] border border-white/[0.08] rounded-2xl p-5 flex flex-col justify-between gap-3"
+                      className="bg-[#0D0D0D] border border-[#DC2626]/40 rounded-2xl p-5 flex flex-col justify-between gap-3"
                     >
                       <div className="space-y-2">
                         {ev.imageUrl && (
@@ -2109,7 +2109,7 @@ export default function App() {
                         {(ev.category || ev.date) && (
                           <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-neutral-400 font-mono-tabular">
                             {ev.category && (
-                              <span className="text-[#EAB308]/90 uppercase font-semibold">
+                              <span className="text-red-gradient uppercase font-semibold">
                                 {ev.category}
                               </span>
                             )}
@@ -2124,7 +2124,7 @@ export default function App() {
                         )}
                         {ev.location && (
                           <p className="text-xs text-neutral-300 flex items-center gap-1 font-mono-tabular">
-                            <MapPin className="w-3.5 h-3.5 text-[#EAB308]/80 shrink-0" />
+                            <MapPin className="w-3.5 h-3.5 text-[#EF4444]/85 shrink-0" />
                             <span>{ev.location}</span>
                           </p>
                         )}
@@ -2139,7 +2139,7 @@ export default function App() {
                 </div>
               ) : (
                 !isSheetLoading && (
-                  <div className="bg-[#0C130F] border border-white/[0.08] rounded-2xl p-6 text-center text-xs sm:text-sm text-neutral-400 font-mono-tabular">
+                  <div className="bg-[#0D0D0D] border border-white/[0.08] rounded-2xl p-6 text-center text-xs sm:text-sm text-neutral-400 font-mono-tabular">
                     No past events recorded yet.
                   </div>
                 )
@@ -2153,17 +2153,17 @@ export default function App() {
            =================================================================== */}
         {activeSection === 'donate' && (
           <div className="max-w-3xl mx-auto space-y-8">
-            <div className="bg-[#0D1611] border border-white/10 rounded-2xl p-5 sm:p-8 space-y-6">
+            <div className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-5 sm:p-8 space-y-6">
               <div className="flex items-center gap-3">
                 <img
                   src={TEAM_LOGOS.greenGoldCrest}
                   alt="Garden State Warriors Crest"
                   width={48}
                   height={48}
-                  className="w-12 h-12 object-contain rounded-full shrink-0 p-1 bg-white border border-[#EAB308]/45"
+                  className="w-12 h-12 object-contain rounded-full shrink-0 p-1 bg-white border border-[#DC2626]/70"
                 />
                 <div className="min-w-0">
-                  <span className="text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider block">
+                  <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider block">
                     501(c)(3) Tax-Exempt Public Charity
                   </span>
                   <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-display uppercase">
@@ -2192,8 +2192,8 @@ export default function App() {
                       }}
                       className={`py-2.5 rounded-xl font-mono-tabular font-bold text-sm border transition-colors ${
                         selectedDonationAmount === amt && !customDonationAmount
-                          ? 'bg-[#EAB308] text-[#070C09] border-[#EAB308]'
-                          : 'bg-[#070C09] text-white border-white/15 hover:border-[#EAB308]/50'
+                          ? 'bg-white text-black border-white'
+                          : 'bg-[#070707] text-white border-white/15 hover:border-[#EF4444]/60'
                       }`}
                     >
                       ${amt}
@@ -2210,7 +2210,7 @@ export default function App() {
                     value={customDonationAmount}
                     onChange={(e) => setCustomDonationAmount(e.target.value)}
                     placeholder="Custom amount..."
-                    className="w-full px-3.5 py-2 rounded-lg bg-[#070C09] border border-white/15 text-sm text-white font-mono-tabular"
+                    className="w-full px-3.5 py-2 rounded-lg bg-[#070707] border border-white/15 text-sm text-white font-mono-tabular focus:border-[#EF4444] focus:outline-none"
                   />
                 </div>
               </div>
@@ -2219,7 +2219,7 @@ export default function App() {
                 href={donateHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3 rounded-xl bg-[#881616] hover:bg-[#991B1B] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2"
               >
                 <Heart className="w-4 h-4" />
                 <span>
@@ -2231,10 +2231,10 @@ export default function App() {
             {/* Sponsorship & Board Fundraising Cross-Promotion */}
             <section
               aria-labelledby="sponsor-promo-heading"
-              className="bg-[#0D1611] border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5"
+              className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5"
             >
               <div className="space-y-1.5">
-                <span className="text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+                <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                   Corporate & Community Support
                 </span>
                 <h2
@@ -2260,7 +2260,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={navigateToSponsorForm}
-                  className="px-5 py-2.5 rounded-xl bg-[#EAB308] hover:bg-[#FACC15] text-[#070C09] font-extrabold text-xs uppercase tracking-wider transition-colors whitespace-nowrap shrink-0"
+                  className="px-5 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-xs uppercase tracking-wider transition-colors whitespace-nowrap shrink-0"
                 >
                   Go to Sponsors Page
                 </button>
@@ -2320,7 +2320,7 @@ export default function App() {
         {activeSection === 'media' && (
           <div className="space-y-8">
             <div className="text-center max-w-2xl mx-auto space-y-2">
-              <span className="text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+              <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                 Official Social Media Viewing Feeds
               </span>
               <h1 className="text-3xl sm:text-4xl font-extrabold text-white font-display uppercase">
@@ -2328,7 +2328,7 @@ export default function App() {
               </h1>
               <p className="text-xs sm:text-sm text-neutral-300">
                 Browse live up-to-date posts directly from{' '}
-                <span className="text-[#EAB308] font-mono-tabular">
+                <span className="text-red-gradient font-mono-tabular">
                   {SOCIAL_LINKS.instagramHandle}
                 </span>{' '}
                 and Facebook.
@@ -2344,26 +2344,26 @@ export default function App() {
            =================================================================== */}
         {activeSection === 'contact' && (
           <div className="max-w-2xl mx-auto space-y-6">
-            <div className="bg-[#0D1611] border border-white/10 rounded-2xl p-5 sm:p-8 text-center space-y-5">
+            <div className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-5 sm:p-8 text-center space-y-5">
               <div className="flex justify-center items-center gap-3">
                 <img
                   src={TEAM_LOGOS.greenGoldCrest}
                   alt="Garden State Warriors Crest"
                   width={56}
                   height={56}
-                  className="w-14 h-14 object-contain rounded-full shrink-0 p-1 bg-white border border-[#EAB308]/45"
+                  className="w-14 h-14 object-contain rounded-full shrink-0 p-1 bg-white border border-white/40"
                 />
                 <img
                   src={TEAM_LOGOS.redNjStickCrest}
                   alt="Garden State Warriors Outlined Logo"
                   width={56}
                   height={56}
-                  className="w-14 h-14 object-contain rounded-full shrink-0 p-1 bg-white border border-[#991B1B]/50"
+                  className="w-14 h-14 object-contain rounded-full shrink-0 p-1 bg-white border border-[#DC2626]/70"
                 />
               </div>
 
               <div className="space-y-2">
-                <span className="text-[11px] text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+                <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                   Official Club Channels
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-display uppercase">
@@ -2379,9 +2379,9 @@ export default function App() {
                   href={SOCIAL_LINKS.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-4 rounded-xl bg-[#080E0B] border border-white/10 hover:border-[#EAB308]/50 flex flex-col items-center gap-1.5 transition-colors"
+                  className="p-4 rounded-xl bg-[#090909] border border-white/10 hover:border-[#DC2626]/65 flex flex-col items-center gap-1.5 transition-colors"
                 >
-                  <span className="text-xs text-[#EAB308] font-mono-tabular">Instagram</span>
+                  <span className="text-xs text-red-gradient font-mono-tabular">Instagram</span>
                   <span className="text-base font-bold text-white">
                     {SOCIAL_LINKS.instagramHandle}
                   </span>
@@ -2394,9 +2394,9 @@ export default function App() {
                   href={SOCIAL_LINKS.facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-4 rounded-xl bg-[#080E0B] border border-white/10 hover:border-[#EAB308]/50 flex flex-col items-center gap-1.5 transition-colors"
+                  className="p-4 rounded-xl bg-[#090909] border border-white/10 hover:border-[#DC2626]/65 flex flex-col items-center gap-1.5 transition-colors"
                 >
-                  <span className="text-xs text-[#EAB308] font-mono-tabular">Facebook</span>
+                  <span className="text-xs text-red-gradient font-mono-tabular">Facebook</span>
                   <span className="text-base font-bold text-white">
                     Garden State Warriors
                   </span>
@@ -2406,7 +2406,7 @@ export default function App() {
                 </a>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#080E0B] border border-white/10 text-xs text-neutral-300 space-y-1.5 text-center">
+              <div className="p-4 rounded-xl bg-[#090909] border border-white/10 text-xs text-neutral-300 space-y-1.5 text-center">
                 <p className="font-semibold text-white break-words">
                   Garden State Disabled Veterans Hockey Club Inc. (operating as Garden State Warriors Hockey Club)
                 </p>
@@ -2416,7 +2416,7 @@ export default function App() {
                 <p className="text-neutral-400 font-mono-tabular">
                   <a
                     href="mailto:matthew@gswarriorshockey.com"
-                    className="text-[#EAB308] hover:underline break-all"
+                    className="text-red-gradient hover:underline break-all"
                   >
                     matthew@gswarriorshockey.com
                   </a>
@@ -2433,7 +2433,7 @@ export default function App() {
       </main>
 
       {/* SLEEK INSTITUTIONAL FOOTER */}
-      <footer className="bg-[#050907] border-t border-white/[0.08] py-8 px-4 sm:px-6 mt-12">
+      <footer className="bg-[#000000] border-t border-white/[0.10] py-8 px-4 sm:px-6 mt-12">
         <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="flex items-start sm:items-center gap-3.5 min-w-0">
             <div className="flex items-center gap-2 shrink-0 pt-0.5 sm:pt-0">
@@ -2442,14 +2442,14 @@ export default function App() {
                 alt="Garden State Warriors Primary Logo"
                 width={44}
                 height={44}
-                className="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-full shrink-0 p-1 bg-white border border-[#EAB308]/45"
+                className="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-full shrink-0 p-1 bg-white border border-white/40"
               />
               <img
                 src={TEAM_LOGOS.redNjStickCrest}
                 alt="Garden State Warriors Outlined Logo"
                 width={44}
                 height={44}
-                className="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-full shrink-0 p-1 bg-white border border-[#991B1B]/50"
+                className="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-full shrink-0 p-1 bg-white border border-[#DC2626]/70"
               />
             </div>
             <div className="space-y-1 min-w-0">
@@ -2467,7 +2467,7 @@ export default function App() {
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-neutral-400 font-mono-tabular">
                 <a
                   href="mailto:matthew@gswarriorshockey.com"
-                  className="text-[#EAB308] hover:underline break-all"
+                  className="text-red-gradient hover:underline break-all"
                 >
                   matthew@gswarriorshockey.com
                 </a>
@@ -2480,7 +2480,7 @@ export default function App() {
               href={SOCIAL_LINKS.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#EAB308] transition-colors"
+              className="hover:text-red-gradient transition-colors"
             >
               Instagram ({SOCIAL_LINKS.instagramHandle})
             </a>
@@ -2489,7 +2489,7 @@ export default function App() {
               href={SOCIAL_LINKS.facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#EAB308] transition-colors"
+              className="hover:text-red-gradient transition-colors"
             >
               Facebook
             </a>
@@ -2498,7 +2498,7 @@ export default function App() {
               href="https://www.interserver.net"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#EAB308] transition-colors"
+              className="hover:text-red-gradient transition-colors"
             >
               Powered by InterServer
             </a>

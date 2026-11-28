@@ -92,10 +92,10 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
   return (
     <div className="space-y-10">
       {/* Sponsors Promotion Hero */}
-      <section className="rounded-2xl bg-gradient-to-b from-[#112017] via-[#0C1610] to-[#09100C] border border-white/10 p-5 sm:p-10 shadow-2xl">
+      <section className="rounded-2xl bg-gradient-to-b from-[#1E0808] via-[#0E0E0E] to-[#070707] border border-[#DC2626]/45 p-5 sm:p-10 shadow-2xl">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           <div className="lg:col-span-8 space-y-4">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-red-gradient font-mono-tabular uppercase tracking-wider">
               <span>501(c)(3) Community Partnerships</span>
               <span aria-hidden="true">·</span>
               <span>Team & Veteran Support</span>
@@ -115,7 +115,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
               <button
                 type="button"
                 onClick={scrollToForm}
-                className="px-5 py-2.5 min-h-[42px] rounded-xl bg-[#EAB308] hover:bg-[#FACC15] text-[#070C09] font-extrabold text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                className="px-5 py-2.5 min-h-[42px] rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-extrabold text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
               >
                 <span>Become a Sponsor</span>
                 <ArrowDown className="w-4 h-4" />
@@ -124,7 +124,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
               <button
                 type="button"
                 onClick={onNavigateDonate}
-                className="px-5 py-2.5 min-h-[42px] rounded-xl bg-[#881616] hover:bg-[#991B1B] text-white font-bold text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                className="px-5 py-2.5 min-h-[42px] rounded-xl bg-white hover:bg-neutral-200 text-black font-bold text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
               >
                 <Heart className="w-4 h-4" />
                 <span>Make a Donation</span>
@@ -132,17 +132,17 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-4 bg-[#080E0B] border border-white/[0.08] rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="lg:col-span-4 bg-[#090909] border border-white/[0.08] rounded-xl p-4 sm:p-5 space-y-3">
             <div className="flex items-center gap-3">
               <img
                 src={TEAM_LOGOS.greenGoldCrest}
                 alt="Garden State Warriors Crest"
                 width={44}
                 height={44}
-                className="w-11 h-11 rounded-full object-contain shrink-0 p-1 bg-white border border-[#EAB308]/45"
+                className="w-11 h-11 rounded-full object-contain shrink-0 p-1 bg-white border border-[#DC2626]/70"
               />
               <div className="min-w-0">
-                <span className="text-xs font-bold text-[#EAB308] font-display uppercase block">
+                <span className="text-xs font-bold text-red-gradient font-display uppercase block">
                   Tax-Deductible Support
                 </span>
                 <span className="text-xs text-neutral-300">
@@ -159,10 +159,10 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
       </section>
 
       {/* Why Partner With Garden State Warriors */}
-      <section className="bg-[#0D1611] border border-white/10 rounded-2xl p-5 sm:p-8 space-y-6">
+      <section className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-5 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
           <div className="space-y-1">
-            <span className="text-xs text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+            <span className="text-xs text-red-gradient font-mono-tabular uppercase tracking-wider">
               Partner Impact & Recognition
             </span>
             <h2 className="text-2xl font-extrabold text-white font-display uppercase tracking-wide">
@@ -180,8 +180,8 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-[#080E0B] border border-white/[0.08] rounded-xl p-5 space-y-2">
-            <span className="text-xs font-bold text-[#EAB308] font-mono-tabular">
+          <div className="bg-[#090909] border border-white/[0.08] rounded-xl p-5 space-y-2">
+            <span className="text-xs font-bold text-red-gradient font-mono-tabular">
               01. Direct Veteran Support
             </span>
             <h3 className="text-base font-bold text-white font-display uppercase">
@@ -193,8 +193,8 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
             </p>
           </div>
 
-          <div className="bg-[#080E0B] border border-white/[0.08] rounded-xl p-5 space-y-2">
-            <span className="text-xs font-bold text-[#EAB308] font-mono-tabular">
+          <div className="bg-[#090909] border border-white/[0.08] rounded-xl p-5 space-y-2">
+            <span className="text-xs font-bold text-red-gradient font-mono-tabular">
               02. Website Recognition
             </span>
             <h3 className="text-base font-bold text-white font-display uppercase">
@@ -206,8 +206,8 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
             </p>
           </div>
 
-          <div className="bg-[#080E0B] border border-white/[0.08] rounded-xl p-5 space-y-2">
-            <span className="text-xs font-bold text-[#EAB308] font-mono-tabular">
+          <div className="bg-[#090909] border border-white/[0.08] rounded-xl p-5 space-y-2">
+            <span className="text-xs font-bold text-red-gradient font-mono-tabular">
               03. 501(c)(3) Charity
             </span>
             <h3 className="text-base font-bold text-white font-display uppercase">
@@ -226,12 +226,12 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
       <section
         id="become-a-sponsor-form"
         aria-labelledby="become-a-sponsor-heading"
-        className="max-w-3xl mx-auto bg-[#0D1611] border border-[#EAB308]/35 rounded-2xl p-4 sm:p-8 space-y-6"
+        className="max-w-3xl mx-auto bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-4 sm:p-8 space-y-6"
       >
         <div className="space-y-1.5 border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2 text-xs text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-xs text-[#F87171] font-mono-tabular uppercase tracking-wider">
             <Shield className="w-3.5 h-3.5" />
-            <span>501(c)(3) Community Partnership</span>
+            <span className="text-red-gradient">501(c)(3) Community Partnership</span>
           </div>
           <h2
             id="become-a-sponsor-heading"
@@ -274,7 +274,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
               value={sponsorName}
               onChange={(e) => setSponsorName(e.target.value)}
               placeholder="Business, organization, or supporter name"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#070C09] border border-white/15 text-sm text-white focus:border-[#EAB308] focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#070707] border border-white/15 text-sm text-white focus:border-[#EF4444] focus:outline-none"
             />
           </div>
 
@@ -293,7 +293,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
                 value={sponsorPhone}
                 onChange={(e) => setSponsorPhone(e.target.value)}
                 placeholder="(555) 555-5555"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#070C09] border border-white/15 text-sm text-white focus:border-[#EAB308] focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#070707] border border-white/15 text-sm text-white focus:border-[#EF4444] focus:outline-none"
               />
             </div>
 
@@ -310,7 +310,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
                 value={sponsorEmail}
                 onChange={(e) => setSponsorEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#070C09] border border-white/15 text-sm text-white focus:border-[#EAB308] focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#070707] border border-white/15 text-sm text-white focus:border-[#EF4444] focus:outline-none"
               />
             </div>
           </div>
@@ -328,15 +328,15 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
                     key={method}
                     className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-colors select-none ${
                       checked
-                        ? 'bg-[#EAB308]/15 border-[#EAB308] text-[#EAB308]'
-                        : 'bg-[#070C09] border-white/15 text-neutral-300 hover:border-white/30'
+                        ? 'bg-[#DC2626]/20 border-[#EF4444] text-white'
+                        : 'bg-[#070707] border-white/15 text-neutral-300 hover:border-white/30'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleSponsorContactMethod(method)}
-                      className="w-4 h-4 accent-[#EAB308] rounded"
+                      className="w-4 h-4 accent-[#DC2626] rounded"
                     />
                     <span className="uppercase tracking-wider">{method}</span>
                   </label>
@@ -361,10 +361,10 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
               onChange={(e) => handleSponsorWebsiteChange(e.target.value)}
               placeholder="https://www.example.com"
               aria-invalid={Boolean(sponsorWebsiteError)}
-              className={`w-full px-3.5 py-2.5 rounded-xl bg-[#070C09] border text-sm text-white focus:outline-none ${
+              className={`w-full px-3.5 py-2.5 rounded-xl bg-[#070707] border text-sm text-white focus:outline-none ${
                 sponsorWebsiteError
                   ? 'border-red-500 focus:border-red-400'
-                  : 'border-white/15 focus:border-[#EAB308]'
+                  : 'border-white/15 focus:border-[#EF4444]'
               }`}
             />
             {sponsorWebsiteError && (
@@ -386,7 +386,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
               value={sponsorMessage}
               onChange={(e) => setSponsorMessage(e.target.value)}
               placeholder="Optional sponsor message"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#070C09] border border-white/15 text-sm text-white focus:border-[#EAB308] focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#070707] border border-white/15 text-sm text-white focus:border-[#EF4444] focus:outline-none"
             />
           </div>
 
@@ -398,9 +398,9 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
             >
               Sponsor Logo / Flyer Image Upload
             </label>
-            <div className="p-4 rounded-xl bg-[#070C09] border border-dashed border-white/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="p-4 rounded-xl bg-[#070707] border border-dashed border-white/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <Camera className="w-5 h-5 text-[#EAB308] shrink-0" />
+                <Camera className="w-5 h-5 text-[#EF4444] shrink-0" />
                 <div className="text-xs text-neutral-300">
                   <span className="font-semibold text-white block">
                     {sponsorLogoFileName || 'Choose a logo or flyer image'}
@@ -438,14 +438,14 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
             </div>
 
             {sponsorLogoUploading && (
-              <div className="flex items-center gap-2 text-xs text-[#EAB308] font-mono-tabular">
+              <div className="flex items-center gap-2 text-xs text-[#F87171] font-mono-tabular">
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Uploading image permanently to Firebase server...</span>
+                <span className="text-red-gradient">Uploading image permanently to Firebase server...</span>
               </div>
             )}
 
             {sponsorFirebaseLogoUrl && (
-              <div className="p-3 rounded-xl bg-[#070C09] border border-white/10 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="p-3 rounded-xl bg-[#070707] border border-white/10 flex flex-col sm:flex-row sm:items-center gap-3">
                 <img
                   src={sponsorFirebasePreviewUrl || sponsorFirebaseLogoUrl}
                   alt="Uploaded Sponsor Logo Preview"
@@ -453,14 +453,14 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
                   className="h-28 sm:h-32 w-auto max-w-xs object-contain rounded-lg bg-black/40 p-2 border border-white/10 self-start"
                 />
                 <div className="space-y-1 min-w-0">
-                  <span className="text-xs text-emerald-400 font-bold font-mono-tabular block">
+                  <span className="text-xs text-white font-bold font-mono-tabular block">
                     Uploaded permanently to Firebase server
                   </span>
                   <a
                     href={sponsorFirebaseLogoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[11px] text-[#EAB308] hover:underline font-mono-tabular break-all block"
+                    className="text-[11px] text-red-gradient hover:underline font-mono-tabular break-all block"
                   >
                     {sponsorFirebaseLogoUrl}
                   </a>
@@ -470,7 +470,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
           </div>
 
           {/* Google reCAPTCHA API Verification */}
-          <div className="p-4 rounded-xl bg-[#070C09] border border-white/10 space-y-2">
+          <div className="p-4 rounded-xl bg-[#070707] border border-white/10 space-y-2">
             <span className="block text-xs font-semibold text-neutral-200">
               Security Verification <span className="text-[#EF4444]">*</span>
             </span>
@@ -484,7 +484,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
             <div
               className={`p-3.5 rounded-xl text-xs font-medium border ${
                 sponsorStatus.type === 'success'
-                  ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
+                  ? 'bg-white/10 border-white/35 text-white'
                   : 'bg-red-950/60 border-red-500/40 text-red-200'
               }`}
             >
@@ -495,7 +495,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
           <button
             type="submit"
             disabled={sponsorSubmitting || sponsorLogoUploading}
-            className="w-full py-3 rounded-xl bg-[#EAB308] hover:bg-[#FACC15] disabled:opacity-50 text-[#070C09] font-extrabold text-sm uppercase tracking-wider transition-colors"
+            className="w-full py-3 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-50 text-white font-extrabold text-sm uppercase tracking-wider transition-colors"
           >
             {sponsorSubmitting ? 'Submitting Sponsor Info...' : 'Submit Sponsor Application'}
           </button>
@@ -506,7 +506,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
       <section aria-labelledby="verified-sponsors-heading" className="space-y-6 pt-2">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-white/10 pb-4">
           <div>
-            <span className="text-xs text-[#EAB308] font-mono-tabular uppercase tracking-wider">
+            <span className="text-xs text-red-gradient font-mono-tabular uppercase tracking-wider">
               Our Community Partners
             </span>
             <h2
@@ -526,16 +526,16 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
         {isSheetLoading && sponsors.length === 0 && (
           <div
             aria-label="Loading Sponsors"
-            className="bg-[#0D1611] border border-white/10 rounded-2xl p-10 flex items-center justify-center gap-3 text-neutral-300"
+            className="bg-[#101010] border border-white/10 rounded-2xl p-10 flex items-center justify-center gap-3 text-neutral-300"
           >
-            <Loader2 className="w-6 h-6 text-[#EAB308] animate-spin" />
+            <Loader2 className="w-6 h-6 text-[#EF4444] animate-spin" />
             <span className="text-xs font-mono-tabular">Loading verified sponsors...</span>
           </div>
         )}
 
         {!isSheetLoading && sponsors.length === 0 && (
-          <div className="bg-[#0D1611] border border-white/10 rounded-2xl p-8 text-center space-y-3">
-            <Award className="w-8 h-8 text-[#EAB308] mx-auto" />
+          <div className="bg-[#101010] border border-white/10 rounded-2xl p-8 text-center space-y-3">
+            <Award className="w-8 h-8 text-[#EF4444] mx-auto" />
             <h3 className="text-lg font-bold text-white font-display uppercase">
               Be Among Our Featured Team Sponsors
             </h3>
@@ -554,12 +554,12 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
               return (
                 <article
                   key={sp.id}
-                  className="bg-[#0D1611] border border-white/10 rounded-2xl p-6 flex flex-col justify-between gap-4"
+                  className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-6 flex flex-col justify-between gap-4"
                 >
                   {hasTextInfo && (
                     <div className="space-y-2">
                       {sp.tier && (
-                        <span className="text-xs font-mono-tabular text-[#EAB308] font-bold uppercase tracking-wider block">
+                        <span className="text-xs font-mono-tabular text-red-gradient font-bold uppercase tracking-wider block">
                           {sp.tier}
                         </span>
                       )}
@@ -578,9 +578,9 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
                           href={normalizeWebsiteUrl(sp.website)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#EAB308] hover:underline pt-1"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F87171] hover:underline pt-1"
                         >
-                          <span>Visit Website</span>
+                          <span className="text-red-gradient">Visit Website</span>
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}

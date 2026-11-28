@@ -515,7 +515,7 @@ export const PlayerPhotoPair: React.FC<PlayerPhotoPairProps> = ({
     <div
       className={`${
         showJersey && showProfile ? 'grid grid-cols-2 gap-0.5' : ''
-      } ${aspectClassName} bg-[#080E0B] overflow-hidden`}
+      } ${aspectClassName} bg-[#0A0A0A] overflow-hidden`}
     >
       {showJersey && (
         <SheetImage
