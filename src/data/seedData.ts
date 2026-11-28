@@ -10,11 +10,14 @@ import {
 
 import gswLogoPrimaryImg from '../assets/gsw-logo.png';
 import gswLogoOutlinedImg from '../assets/gsw-logo-outlined.png';
+import socialFeedPreviewImg from '../assets/social-feed-preview.jpg';
+import defaultSlide1Img from '../assets/default-slide-1.jpg';
+import defaultSlide2Img from '../assets/default-slide-2.jpg';
 
 export const TEAM_LOGOS = {
   greenGoldCrest: gswLogoPrimaryImg,
   redNjStickCrest: gswLogoOutlinedImg,
-  instagramScreenshot: '/assets/aistudio/IMG_9669_e858d093.png',
+  instagramScreenshot: socialFeedPreviewImg,
 };
 
 export const SOCIAL_LINKS = {
@@ -34,7 +37,7 @@ export const HERO_SLIDE_DECK: HomeSlide[] = [
     id: 'default-slide-1',
     title: 'USA Hockey Warrior Classic',
     caption: 'Garden State Warriors representing New Jersey in Utica, NY.',
-    imageUrl: '/assets/aistudio/IMG_9958_ca063951.JPG',
+    imageUrl: defaultSlide1Img,
     tag: '@njveteranhockey',
     dateLabel: 'September 24–27, 2026 · Utica, NY',
   },
@@ -42,7 +45,7 @@ export const HERO_SLIDE_DECK: HomeSlide[] = [
     id: 'default-slide-2',
     title: 'Garden State Warriors · Arena Brotherhood',
     caption: 'Veteran teammates united on and off the ice.',
-    imageUrl: '/assets/aistudio/IMG_9959_e6fb42e2.jpg',
+    imageUrl: defaultSlide2Img,
     tag: '@njveteranhockey',
     dateLabel: 'New Jersey',
   },

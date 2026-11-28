@@ -14,7 +14,9 @@ import {
 import {
   uploadSponsorImageToFirebase,
   prewarmFirebaseImageUrl,
+  extractFirebaseAssetId,
 } from './firebaseStorage';
+import { warmExternalImageUrl } from '../components/SheetImage';
 
 export type { DynamicSyncResult };
 export { mergeDynamicSyncResults };
@@ -583,39 +585,67 @@ async function fetchAppsScriptOrApiPayload(
 }
 
 /**
- * Pre-warms any Firebase asset URLs (`/api/firebase-image?id=...` or `firestore.googleapis.com/.../sponsor_assets/...`)
- * in the client-side in-memory cache while preserving canonical URLs in state & localStorage.
+ * Pre-warms Firebase assets and external/Google Sheets image URLs in priority order
+ * (Home Slides -> Sponsors -> Upcoming Events -> Staff -> Player main photos -> Fans -> Secondary gallery)
+ * with bounded concurrency so parallel bursts never saturate connections or trigger CDN throttling.
+ * Always runs asynchronously in the background without blocking UI rendering.
  */
-async function prewarmFirebaseImagesClientSide(result: DynamicSyncResult): Promise<void> {
-  if (!result) return;
-  const urlsToWarm: Array<string | undefined> = [
-    ...(result.sponsors || []).map((sp) => sp.logoUrl),
-    ...(result.staff || []).flatMap((st) => [st.photoUrl, st.militaryPhotoUrl]),
-    ...(result.fans || []).map((fn) => fn.photoUrl),
-    ...(result.events || []).map((ev) => ev.imageUrl),
-    ...(result.pastEvents || []).map((ev) => ev.imageUrl),
+async function warmSheetMediaInBackground(result: DynamicSyncResult): Promise<void> {
+  if (!result || typeof window === 'undefined') return;
+
+  const priorityTier1: Array<string | undefined> = [
     ...(result.homeSlides || []).map((sl) => sl.imageUrl),
+    ...(result.sponsors || []).map((sp) => sp.logoUrl),
+    ...(result.events || []).map((ev) => ev.imageUrl),
+  ];
+
+  const priorityTier2: Array<string | undefined> = [
+    ...(result.staff || []).flatMap((st) => [st.photoUrl, st.militaryPhotoUrl]),
+    ...(result.players || []).flatMap((pl) => [pl.jerseyPhotoUrl, pl.profilePictureUrl]),
+    ...(result.fans || []).map((fn) => fn.photoUrl),
+    ...(result.pastEvents || []).map((ev) => ev.imageUrl),
+  ];
+
+  const priorityTier3: Array<string | undefined> = [
     ...(result.players || []).flatMap((pl) => [
-      pl.jerseyPhotoUrl,
-      pl.profilePictureUrl,
       pl.militaryPhotoUrl,
       ...(pl.mediaGallery || []).map((m) => m.url),
     ]),
   ];
 
-  await Promise.all(
-    urlsToWarm
-      .filter((u): u is string => Boolean(u))
-      .map((u) => prewarmFirebaseImageUrl(u))
-  );
+  const seen = new Set<string>();
+  const orderedUrls: string[] = [];
+  for (const raw of [...priorityTier1, ...priorityTier2, ...priorityTier3]) {
+    const u = (raw || '').trim();
+    if (!u || seen.has(u)) continue;
+    seen.add(u);
+    orderedUrls.push(u);
+  }
+
+  const CONCURRENCY = 6;
+  let cursor = 0;
+  const worker = async () => {
+    while (cursor < orderedUrls.length) {
+      const idx = cursor++;
+      const url = orderedUrls[idx];
+      if (extractFirebaseAssetId(url)) {
+        await prewarmFirebaseImageUrl(url).catch(() => {});
+      } else {
+        await warmExternalImageUrl(url).catch(() => {});
+      }
+    }
+  };
+
+  const workers = Array.from({ length: Math.min(CONCURRENCY, orderedUrls.length) }, () => worker());
+  await Promise.all(workers);
 }
 
 /**
  * Dynamically fetches all tabs from the verified Google Sheet (`1-qP7fgEI1mvwjE8cplR9_Rn-9tnHFaBP3beH6ETZC7s`)
  * by running Direct Google Sheets `gviz/tq` AND Google Apps Script `doGet` in parallel:
- * - On an empty cold cache, `gviz/tq` triggers `onFastResult` (~200-350ms) so the UI renders fast.
- * - On subsequent background polls, waits for Apps Script + `gviz/tq` together so `gviz` never
- *   temporarily wipes out in-cell `CellImage` (`sheets-images-rt`) URLs that only Apps Script sees.
+ * - On an empty cold cache, whichever fast source responds first triggers `onFastResult` immediately (~200-350ms)
+ *   without blocking on image pre-warming.
+ * - Background image pre-warming runs asynchronously in priority order with bounded concurrency.
  */
 export async function syncVerifiedGoogleSheet(
   onFastResult?: (fastData: DynamicSyncResult) => void,
@@ -640,20 +670,33 @@ export async function syncVerifiedGoogleSheet(
           (existingCache.sponsors?.length || 0) > 0)
     );
 
-    let mergeCompleted = false;
+    if (existingCache) {
+      void warmSheetMediaInBackground(existingCache);
+    }
 
-    const gvizPromise = fetchDirectGvizAllTabs(spreadsheetId).then(async (res) => {
-      if (res && !mergeCompleted && !hasWarmCache) {
-        await prewarmFirebaseImagesClientSide(res);
-        if (!mergeCompleted) {
+    let mergeCompleted = false;
+    let appsScriptArrived = false;
+
+    const gvizPromise = fetchDirectGvizAllTabs(spreadsheetId).then((res) => {
+      if (res && !mergeCompleted && !hasWarmCache && !appsScriptArrived) {
+        saveCachedSheetSyncResult(res);
+        void warmSheetMediaInBackground(res);
+        if (onFastResult) onFastResult(res);
+      }
+      return res;
+    });
+
+    const appsScriptPromise = fetchAppsScriptOrApiPayload(appsScriptUrl, forceNoCache).then((res) => {
+      if (res) {
+        appsScriptArrived = true;
+        if (!mergeCompleted && !hasWarmCache) {
           saveCachedSheetSyncResult(res);
+          void warmSheetMediaInBackground(res);
           if (onFastResult) onFastResult(res);
         }
       }
       return res;
     });
-
-    const appsScriptPromise = fetchAppsScriptOrApiPayload(appsScriptUrl, forceNoCache);
 
     const [gvizRes, appsScriptRes] = await Promise.all([gvizPromise, appsScriptPromise]);
     mergeCompleted = true;
@@ -661,8 +704,8 @@ export async function syncVerifiedGoogleSheet(
     const merged = mergeDynamicSyncResults(appsScriptRes, gvizRes, existingCache);
 
     if (merged) {
-      await prewarmFirebaseImagesClientSide(merged);
       saveCachedSheetSyncResult(merged);
+      void warmSheetMediaInBackground(merged);
       return merged;
     }
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   extractFirebaseAssetId,
   getCachedFirebaseAssetUrl,
@@ -8,9 +8,12 @@ import {
 export interface SheetImageProps {
   src?: string;
   alt: string;
+  transitionKey?: string;
   className?: string;
   wrapperClassName?: string;
   referrerPolicy?: React.HTMLAttributeReferrerPolicy;
+  loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
   hideWhenBroken?: boolean;
   onStatusChange?: (status: 'loading' | 'loaded' | 'error') => void;
 }
@@ -31,54 +34,174 @@ function extractDriveFileIdFromLh3(url: string): string | null {
   return m?.[1] || null;
 }
 
+// Module-level session caches so switching tabs, opening modals, filtering, or advancing slides
+// renders already-fetched images synchronously at opacity-100 with zero glitching or reload delay.
+const loadedImageUrls = new Set<string>();
+const resolvedVariantMap = new Map<string, { url: string; cors?: 'anonymous' }>();
+const inFlightPreloads = new Map<string, Promise<boolean>>();
+
+function getInitialResolvedUrl(cleanSrc: string): string {
+  if (!cleanSrc) return '';
+  const fbId = extractFirebaseAssetId(cleanSrc);
+  if (fbId) {
+    return getCachedFirebaseAssetUrl(fbId) || '';
+  }
+  return resolvedVariantMap.get(cleanSrc)?.url || cleanSrc;
+}
+
+function getInitialCorsMode(cleanSrc: string, effectiveUrl: string): 'anonymous' | undefined {
+  if (!cleanSrc || extractFirebaseAssetId(cleanSrc)) return undefined;
+  const cachedVariant = resolvedVariantMap.get(cleanSrc);
+  if (cachedVariant) return cachedVariant.cors;
+  return isGoogleHostedImageUrl(effectiveUrl || cleanSrc) ? 'anonymous' : undefined;
+}
+
+/**
+ * Offscreen image warmer with automatic fallback probing.
+ * Keeps `crossOrigin="anonymous"` for `sheets-images-rt` and remembers any working fallback URL
+ * in `resolvedVariantMap` so components render immediately on mount or slide switch.
+ */
+export function warmExternalImageUrl(
+  rawUrl?: string,
+  referrerPolicy: React.HTMLAttributeReferrerPolicy = 'no-referrer'
+): Promise<boolean> {
+  if (typeof window === 'undefined' || !rawUrl) return Promise.resolve(false);
+  const cleanSrc = rawUrl.trim();
+  if (!cleanSrc || extractFirebaseAssetId(cleanSrc)) return Promise.resolve(false);
+
+  const cachedVariant = resolvedVariantMap.get(cleanSrc);
+  const candidateUrl = cachedVariant?.url || cleanSrc;
+  if (loadedImageUrls.has(candidateUrl)) {
+    return Promise.resolve(true);
+  }
+
+  const existing = inFlightPreloads.get(cleanSrc);
+  if (existing) return existing;
+
+  const probe = (
+    url: string,
+    cors: 'anonymous' | undefined
+  ): Promise<boolean> =>
+    new Promise((resolve) => {
+      const img = new Image();
+      if (cors) img.crossOrigin = cors;
+      img.referrerPolicy = referrerPolicy;
+      img.decoding = 'async';
+      img.onload = () => {
+        loadedImageUrls.add(url);
+        resolvedVariantMap.set(cleanSrc, { url, cors });
+        resolve(true);
+      };
+      img.onerror = () => resolve(false);
+      img.src = url;
+    });
+
+  const promise = (async () => {
+    const initialCors: 'anonymous' | undefined =
+      cachedVariant !== undefined
+        ? cachedVariant.cors
+        : isGoogleHostedImageUrl(candidateUrl)
+        ? 'anonymous'
+        : undefined;
+
+    if (await probe(candidateUrl, initialCors)) return true;
+
+    if (isSheetsImagesRtUrl(cleanSrc)) {
+      const origSized = cleanSrc.replace(/=s900(\?|$)/i, '=s2048$1');
+      if (origSized !== candidateUrl && (await probe(origSized, 'anonymous'))) {
+        return true;
+      }
+      return false;
+    }
+
+    if (isGoogleHostedImageUrl(cleanSrc)) {
+      if (initialCors === 'anonymous' && (await probe(cleanSrc, undefined))) {
+        return true;
+      }
+      const driveId = extractDriveFileIdFromLh3(cleanSrc);
+      if (driveId) {
+        const thumbUrl = `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w1000`;
+        if (await probe(thumbUrl, undefined)) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  })().finally(() => {
+    inFlightPreloads.delete(cleanSrc);
+  });
+
+  inFlightPreloads.set(cleanSrc, promise);
+  return promise;
+}
+
 /**
  * Resilient, zero-flicker image renderer for all Google Sheets, CellImage (sheets-images-rt),
  * Firebase Firestore asset, and external media URLs:
- * 1. Double-buffers image updates: once loaded, keeps displaying the current image cleanly
- *    while preloading rotated/updated URLs in an offscreen Image object, so background syncs
- *    NEVER cause loaded images to flash blank or disappear.
- * 2. Keeps `crossOrigin="anonymous"` for `docs.google.com/sheets-images-rt/` across retries
- *    (required because Google serves `Cross-Origin-Resource-Policy: same-site` + `ACAO: *`).
- * 3. Resolves Firebase asset URLs (`/api/firebase-image?id=...`) client-side via Firestore SDK.
+ * 1. Module-level `loadedImageUrls` + `resolvedVariantMap` caches prevent re-fading or retrying
+ *    when switching tabs, filtering players, opening modals, or revisiting views.
+ * 2. Double-buffers updates (`transitionKey` or `alt` match): keeps displaying the current loaded
+ *    image cleanly while preloading rotated tokens or next slide URLs offscreen.
+ * 3. Keeps `crossOrigin="anonymous"` for `docs.google.com/sheets-images-rt/` (required for CORP).
+ * 4. Resolves Firebase asset URLs (`/api/firebase-image?id=...`) client-side via Cache API + Firestore SDK.
  */
 export const SheetImage: React.FC<SheetImageProps> = ({
   src,
   alt,
+  transitionKey,
   className = 'w-full h-full object-cover',
   wrapperClassName = '',
   referrerPolicy = 'no-referrer',
+  loading = 'eager',
+  fetchPriority = 'auto',
   hideWhenBroken = true,
   onStatusChange,
 }) => {
   const cleanSrc = (src || '').trim();
+  const groupKey = transitionKey || alt;
 
-  const [resolvedSrc, setResolvedSrc] = useState<string>(() => {
-    if (!cleanSrc) return '';
-    const fbId = extractFirebaseAssetId(cleanSrc);
-    if (fbId) {
-      return getCachedFirebaseAssetUrl(fbId) || '';
-    }
-    return cleanSrc;
-  });
+  const [resolvedSrc, setResolvedSrc] = useState<string>(() => getInitialResolvedUrl(cleanSrc));
 
   const [corsMode, setCorsMode] = useState<'anonymous' | undefined>(() =>
-    cleanSrc && !extractFirebaseAssetId(cleanSrc) && isGoogleHostedImageUrl(cleanSrc)
-      ? 'anonymous'
-      : undefined
+    getInitialCorsMode(cleanSrc, getInitialResolvedUrl(cleanSrc))
   );
 
-  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>(() =>
-    cleanSrc ? 'loading' : 'error'
-  );
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>(() => {
+    if (!cleanSrc) return 'error';
+    const initialUrl = getInitialResolvedUrl(cleanSrc);
+    if (initialUrl && (extractFirebaseAssetId(cleanSrc) || loadedImageUrls.has(initialUrl))) {
+      return 'loaded';
+    }
+    return 'loading';
+  });
 
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const attemptRef = useRef(0);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const loadedEntityRef = useRef<string>('');
+  const loadedGroupRef = useRef<string>('');
   const resolvedSrcRef = useRef<string>(resolvedSrc);
   const statusRef = useRef<'loading' | 'loaded' | 'error'>(status);
+  const skipNextFadeRef = useRef<boolean>(status === 'loaded');
 
   resolvedSrcRef.current = resolvedSrc;
   statusRef.current = status;
+
+  useLayoutEffect(() => {
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0 && resolvedSrc) {
+      loadedImageUrls.add(resolvedSrc);
+      if (cleanSrc && !extractFirebaseAssetId(cleanSrc)) {
+        resolvedVariantMap.set(cleanSrc, { url: resolvedSrc, cors: corsMode });
+      }
+      loadedGroupRef.current = groupKey;
+      if (statusRef.current !== 'loaded') {
+        skipNextFadeRef.current = true;
+        setStatus('loaded');
+        onStatusChange?.('loaded');
+      }
+    }
+  }, [resolvedSrc, cleanSrc, corsMode, groupKey]);
 
   useEffect(() => {
     if (retryTimerRef.current) {
@@ -90,7 +213,8 @@ export const SheetImage: React.FC<SheetImageProps> = ({
     attemptRef.current = 0;
 
     if (!cleanSrc) {
-      loadedEntityRef.current = '';
+      loadedGroupRef.current = '';
+      skipNextFadeRef.current = false;
       setResolvedSrc('');
       setStatus('error');
       onStatusChange?.('error');
@@ -102,22 +226,28 @@ export const SheetImage: React.FC<SheetImageProps> = ({
       const cached = getCachedFirebaseAssetUrl(fbId);
       if (cached) {
         setCorsMode(undefined);
+        skipNextFadeRef.current = true;
         if (resolvedSrcRef.current !== cached) {
           setResolvedSrc(cached);
-          setStatus('loading');
-          onStatusChange?.('loading');
         }
+        loadedGroupRef.current = groupKey;
+        setStatus('loaded');
+        onStatusChange?.('loaded');
         return;
       }
 
-      setCorsMode(undefined);
-      setResolvedSrc('');
-      setStatus('loading');
-      onStatusChange?.('loading');
+      if (loadedGroupRef.current !== groupKey || statusRef.current !== 'loaded') {
+        skipNextFadeRef.current = false;
+        setCorsMode(undefined);
+        setResolvedSrc('');
+        setStatus('loading');
+        onStatusChange?.('loading');
+      }
 
       resolveFirebaseAssetDirect(fbId).then((objUrl) => {
         if (cancelled) return;
         if (objUrl) {
+          setCorsMode(undefined);
           setResolvedSrc(objUrl);
         } else {
           setStatus('error');
@@ -130,45 +260,61 @@ export const SheetImage: React.FC<SheetImageProps> = ({
       };
     }
 
-    const needsCors = isGoogleHostedImageUrl(cleanSrc);
+    const cachedVariant = resolvedVariantMap.get(cleanSrc);
+    const targetUrl = cachedVariant?.url || cleanSrc;
+    const needsCors =
+      cachedVariant !== undefined ? cachedVariant.cors : isGoogleHostedImageUrl(targetUrl) ? 'anonymous' : undefined;
 
-    // If this component already has a loaded image for the same item (e.g. background sync
-    // rotated a sheets-images-rt signed token or updated the photo), preload offscreen first
-    // so the visible image NEVER disappears or flashes opacity-0!
-    if (
-      statusRef.current === 'loaded' &&
-      resolvedSrcRef.current &&
-      resolvedSrcRef.current !== cleanSrc &&
-      loadedEntityRef.current === alt
-    ) {
-      const preloader = new Image();
-      if (needsCors) preloader.crossOrigin = 'anonymous';
-      preloader.referrerPolicy = referrerPolicy;
-      preloader.onload = () => {
-        if (cancelled) return;
-        setCorsMode(needsCors ? 'anonymous' : undefined);
-        setResolvedSrc(cleanSrc);
+    if (loadedImageUrls.has(targetUrl)) {
+      skipNextFadeRef.current = true;
+      loadedGroupRef.current = groupKey;
+      setCorsMode(needsCors);
+      if (resolvedSrcRef.current !== targetUrl) {
+        setResolvedSrc(targetUrl);
+      }
+      if (statusRef.current !== 'loaded') {
         setStatus('loaded');
-        onStatusChange?.('loaded');
-      };
-      preloader.onerror = () => {
-        // Keep displaying the already-loaded image instead of blanking out if transient error
-      };
-      preloader.src = cleanSrc;
-
-      return () => {
-        cancelled = true;
-        preloader.onload = null;
-        preloader.onerror = null;
-      };
-    }
-
-    if (resolvedSrcRef.current === cleanSrc && statusRef.current === 'loaded') {
+      }
+      onStatusChange?.('loaded');
       return;
     }
 
-    setCorsMode(needsCors ? 'anonymous' : undefined);
-    setResolvedSrc(cleanSrc);
+    // If this component already has a loaded image for the same item/group (e.g. background sync
+    // rotated a sheets-images-rt signed token OR Home Slideshow stepped to the next slide),
+    // keep displaying the current loaded slide/photo while warming the next URL offscreen!
+    if (
+      statusRef.current === 'loaded' &&
+      resolvedSrcRef.current &&
+      resolvedSrcRef.current !== targetUrl &&
+      loadedGroupRef.current === groupKey
+    ) {
+      warmExternalImageUrl(cleanSrc, referrerPolicy).then((ok) => {
+        if (cancelled) return;
+        if (ok) {
+          const warmed = resolvedVariantMap.get(cleanSrc);
+          const nextUrl = warmed?.url || targetUrl;
+          skipNextFadeRef.current = true;
+          setCorsMode(warmed ? warmed.cors : needsCors);
+          setResolvedSrc(nextUrl);
+          setStatus('loaded');
+          onStatusChange?.('loaded');
+        }
+      });
+
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    if (resolvedSrcRef.current === targetUrl && statusRef.current === 'loaded') {
+      loadedGroupRef.current = groupKey;
+      onStatusChange?.('loaded');
+      return;
+    }
+
+    skipNextFadeRef.current = false;
+    setCorsMode(needsCors);
+    setResolvedSrc(targetUrl);
     setStatus('loading');
     onStatusChange?.('loading');
 
@@ -179,10 +325,17 @@ export const SheetImage: React.FC<SheetImageProps> = ({
         retryTimerRef.current = null;
       }
     };
-  }, [cleanSrc, alt, referrerPolicy]);
+  }, [cleanSrc, groupKey, referrerPolicy]);
 
   const handleLoad = () => {
-    loadedEntityRef.current = alt;
+    const activeUrl = resolvedSrcRef.current || cleanSrc;
+    if (activeUrl) {
+      loadedImageUrls.add(activeUrl);
+      if (cleanSrc && !extractFirebaseAssetId(cleanSrc)) {
+        resolvedVariantMap.set(cleanSrc, { url: activeUrl, cors: corsMode });
+      }
+    }
+    loadedGroupRef.current = groupKey;
     setStatus('loaded');
     onStatusChange?.('loaded');
   };
@@ -190,8 +343,9 @@ export const SheetImage: React.FC<SheetImageProps> = ({
   const handleError = () => {
     const attempt = attemptRef.current;
     attemptRef.current = attempt + 1;
+    const currentUrl = resolvedSrcRef.current || cleanSrc;
 
-    // Firebase URLs should never fall through once Firestore resolution failed
+    // Firebase URLs should never fall through once Firestore + API resolution failed
     if (extractFirebaseAssetId(cleanSrc)) {
       setStatus('error');
       onStatusChange?.('error');
@@ -201,39 +355,33 @@ export const SheetImage: React.FC<SheetImageProps> = ({
     if (isSheetsImagesRtUrl(cleanSrc)) {
       // Never strip crossOrigin="anonymous" on sheets-images-rt because CORP: same-site requires it.
       if (attempt === 0) {
-        retryTimerRef.current = setTimeout(() => {
-          setResolvedSrc('');
-          requestAnimationFrame(() => {
-            setCorsMode('anonymous');
-            setResolvedSrc(cleanSrc);
-          });
-        }, 650);
-        return;
-      }
-
-      if (attempt === 1) {
-        // Fallback: if resized =s900 failed, try original =s2048 once
         const origSized = cleanSrc.replace(/=s900(\?|$)/i, '=s2048$1');
+        if (origSized !== currentUrl) {
+          retryTimerRef.current = setTimeout(() => {
+            setCorsMode('anonymous');
+            setResolvedSrc(origSized);
+          }, 120);
+          return;
+        }
         retryTimerRef.current = setTimeout(() => {
           setCorsMode('anonymous');
           setResolvedSrc('');
-          requestAnimationFrame(() => setResolvedSrc(origSized));
-        }, 1200);
-        return;
-      }
-    } else if (isGoogleHostedImageUrl(cleanSrc)) {
-      if (attempt === 0) {
-        retryTimerRef.current = setTimeout(() => {
-          setResolvedSrc('');
-          requestAnimationFrame(() => {
-            setCorsMode('anonymous');
-            setResolvedSrc(cleanSrc);
-          });
-        }, 650);
+          requestAnimationFrame(() => setResolvedSrc(cleanSrc));
+        }, 350);
         return;
       }
 
       if (attempt === 1) {
+        retryTimerRef.current = setTimeout(() => {
+          setCorsMode('anonymous');
+          setResolvedSrc('');
+          requestAnimationFrame(() => setResolvedSrc(cleanSrc));
+        }, 600);
+        return;
+      }
+    } else if (isGoogleHostedImageUrl(cleanSrc)) {
+      if (attempt === 0 && corsMode === 'anonymous') {
+        // Retry immediately without CORS in case Drive/lh3 omits ACAO headers
         setCorsMode(undefined);
         setResolvedSrc('');
         requestAnimationFrame(() => setResolvedSrc(cleanSrc));
@@ -241,7 +389,7 @@ export const SheetImage: React.FC<SheetImageProps> = ({
       }
 
       const driveId = extractDriveFileIdFromLh3(cleanSrc);
-      if (attempt === 2 && driveId) {
+      if (attempt <= 1 && driveId) {
         setCorsMode(undefined);
         setResolvedSrc(`https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w1000`);
         return;
@@ -250,7 +398,7 @@ export const SheetImage: React.FC<SheetImageProps> = ({
       retryTimerRef.current = setTimeout(() => {
         setResolvedSrc('');
         requestAnimationFrame(() => setResolvedSrc(cleanSrc));
-      }, 650);
+      }, 350);
       return;
     }
 
@@ -262,16 +410,21 @@ export const SheetImage: React.FC<SheetImageProps> = ({
     return null;
   }
 
+  const transitionClass = skipNextFadeRef.current ? '' : 'transition-opacity duration-150';
+
   const imgElement = resolvedSrc ? (
     <img
+      ref={imgRef}
       src={resolvedSrc}
       alt={alt}
       crossOrigin={corsMode}
       referrerPolicy={referrerPolicy}
+      loading={loading}
+      fetchPriority={fetchPriority}
       decoding="async"
       onLoad={handleLoad}
       onError={handleError}
-      className={`${className} transition-opacity duration-200 ${
+      className={`${className} ${transitionClass} ${
         status === 'loaded' ? 'opacity-100' : 'opacity-0'
       }`}
     />
@@ -421,7 +574,7 @@ export const WarriorAvatar: React.FC<WarriorAvatarProps> = ({
       <img
         src={fallbackSrc}
         alt={alt}
-        className="w-10 h-10 object-contain rounded-full shrink-0"
+        className="w-10 h-10 object-contain rounded-full shrink-0 bg-white p-0.5"
         referrerPolicy="no-referrer"
       />
     );

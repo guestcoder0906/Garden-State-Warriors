@@ -163,14 +163,51 @@ async function testConnection() {
 testConnection();
 initWebsiteAnalytics();
 
-function base64ToObjectUrl(base64Payload: string, mimeType: string): string {
+const FIREBASE_ASSET_CACHE_NAME = 'gsw-firebase-assets-v1';
+
+function base64ToBlob(base64Payload: string, mimeType: string): Blob {
   const binaryStr = atob(base64Payload);
   const bytes = new Uint8Array(binaryStr.length);
   for (let i = 0; i < binaryStr.length; i++) {
     bytes[i] = binaryStr.charCodeAt(i);
   }
-  const blob = new Blob([bytes], { type: mimeType });
-  return URL.createObjectURL(blob);
+  return new Blob([bytes], { type: mimeType });
+}
+
+function base64ToObjectUrl(base64Payload: string, mimeType: string): string {
+  return URL.createObjectURL(base64ToBlob(base64Payload, mimeType));
+}
+
+async function readFirebaseAssetFromBrowserCache(assetId: string): Promise<string | null> {
+  if (typeof window === 'undefined' || !('caches' in window)) return null;
+  try {
+    const cache = await window.caches.open(FIREBASE_ASSET_CACHE_NAME);
+    const matched = await cache.match(`/__gsw_fb_asset/${encodeURIComponent(assetId)}`);
+    if (!matched) return null;
+    const blob = await matched.blob();
+    if (!blob || blob.size === 0) return null;
+    return URL.createObjectURL(blob);
+  } catch {
+    return null;
+  }
+}
+
+async function writeFirebaseAssetToBrowserCache(assetId: string, blob: Blob, mimeType: string): Promise<void> {
+  if (typeof window === 'undefined' || !('caches' in window)) return;
+  try {
+    const cache = await window.caches.open(FIREBASE_ASSET_CACHE_NAME);
+    await cache.put(
+      `/__gsw_fb_asset/${encodeURIComponent(assetId)}`,
+      new Response(blob, {
+        headers: {
+          'Content-Type': mimeType || 'image/jpeg',
+          'Cache-Control': 'public, max-age=31536000, immutable',
+        },
+      })
+    );
+  } catch {
+    // Ignore Cache API quota or security errors
+  }
 }
 
 /**
@@ -318,9 +355,11 @@ export async function uploadSponsorImageToFirebase(
     handleFirestoreError(error, OperationType.CREATE, docPath);
   }
 
-  // Cache the client-side ObjectURL immediately so it renders in 0ms without any server roundtrip
-  const previewUrl = base64ToObjectUrl(base64Payload, mimeType);
+  // Cache the client-side ObjectURL immediately & persist in Browser Cache API for instant reloads
+  const blob = base64ToBlob(base64Payload, mimeType);
+  const previewUrl = URL.createObjectURL(blob);
   firebaseAssetUrlCache.set(assetId, previewUrl);
+  void writeFirebaseAssetToBrowserCache(assetId, blob, mimeType);
 
   const origin =
     typeof window !== 'undefined' && window.location?.origin
@@ -360,8 +399,8 @@ export function getCachedFirebaseAssetUrl(assetId: string): string | null {
 }
 
 /**
- * Fetches an uploaded image 100% client-side directly from the Firebase server by assetId
- * using the client Firebase SDK (`getDoc(doc(db, 'sponsor_assets', assetId))`).
+ * Fetches an uploaded image 100% client-side directly from browser Cache API or Firestore SDK
+ * (`getDoc(doc(db, 'sponsor_assets', assetId))`), falling back to `/api/firebase-image?id=...` if needed.
  */
 export async function resolveFirebaseAssetDirect(assetId: string): Promise<string | null> {
   if (!assetId) return null;
@@ -372,33 +411,68 @@ export async function resolveFirebaseAssetDirect(assetId: string): Promise<strin
   if (existingPromise) return existingPromise;
 
   const promise = (async () => {
+    // 1. Persistent browser Cache API hit (~2-5ms across page reloads)
+    const diskCachedUrl = await readFirebaseAssetFromBrowserCache(assetId);
+    if (diskCachedUrl) {
+      firebaseAssetUrlCache.set(assetId, diskCachedUrl);
+      return diskCachedUrl;
+    }
+
     const docPath = `sponsor_assets/${assetId}`;
     try {
       const snap = await getDoc(doc(db, 'sponsor_assets', assetId));
-      if (!snap.exists()) return null;
-      const data = snap.data();
-      if (!data?.imageData || !data?.mimeType) return null;
-
-      const objectUrl = base64ToObjectUrl(String(data.imageData), String(data.mimeType));
-      firebaseAssetUrlCache.set(assetId, objectUrl);
-      return objectUrl;
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data?.imageData && data?.mimeType) {
+          const mime = String(data.mimeType);
+          const blob = base64ToBlob(String(data.imageData), mime);
+          const objectUrl = URL.createObjectURL(blob);
+          firebaseAssetUrlCache.set(assetId, objectUrl);
+          void writeFirebaseAssetToBrowserCache(assetId, blob, mime);
+          return objectUrl;
+        }
+      }
     } catch (error) {
       try {
         handleFirestoreError(error, OperationType.GET, docPath);
       } catch {
-        return null;
+        // Fall through to HTTP API fallback below
       }
-    } finally {
-      inFlightAssetPromises.delete(assetId);
     }
-  })();
+
+    // 2. HTTP /api/firebase-image fallback (useful if Firestore client read failed)
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch(`/api/firebase-image?id=${encodeURIComponent(assetId)}`);
+        if (res.ok) {
+          const blob = await res.blob();
+          if (blob && blob.size > 0) {
+            const objectUrl = URL.createObjectURL(blob);
+            firebaseAssetUrlCache.set(assetId, objectUrl);
+            void writeFirebaseAssetToBrowserCache(
+              assetId,
+              blob,
+              blob.type || 'image/jpeg'
+            );
+            return objectUrl;
+          }
+        }
+      } catch {
+        // Silent fail
+      }
+    }
+
+    return null;
+  })().finally(() => {
+    inFlightAssetPromises.delete(assetId);
+  });
 
   inFlightAssetPromises.set(assetId, promise);
   return promise;
 }
 
 /**
- * Pre-warms any Firebase asset URL in memory so SheetImage renders immediately without mutating canonical URLs.
+ * Pre-warms any Firebase asset URL in memory & disk cache so SheetImage renders immediately.
  */
 export async function prewarmFirebaseImageUrl(rawUrl?: string): Promise<void> {
   if (!rawUrl) return;

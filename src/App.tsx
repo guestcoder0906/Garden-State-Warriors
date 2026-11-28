@@ -47,6 +47,7 @@ import {
   uploadSponsorImageToFirebase,
   extractFirebaseAssetId,
   resolveFirebaseAssetDirect,
+  prewarmFirebaseImageUrl,
   trackPageView,
   trackCustomEvent,
 } from './services/firebaseStorage';
@@ -66,7 +67,7 @@ import { PlayerProfileModal } from './components/PlayerProfileModal';
 import { BecomeWarriorForm } from './components/BecomeWarriorForm';
 import { SponsorsPage } from './components/SponsorsPage';
 import { MilitaryBranchCrest } from './components/MilitaryBranchCrest';
-import { SheetImage, PlayerPhotoPair, WarriorAvatar } from './components/SheetImage';
+import { SheetImage, PlayerPhotoPair, WarriorAvatar, warmExternalImageUrl } from './components/SheetImage';
 
 type TopSection =
   | 'home'
@@ -388,9 +389,9 @@ export default function App() {
 
     runSync(false);
     const interval = setInterval(() => runSync(false), 30000);
-    const onFocus = () => runSync(true);
+    const onFocus = () => runSync(false);
     const onVisibility = () => {
-      if (document.visibilityState === 'visible') runSync(true);
+      if (document.visibilityState === 'visible') runSync(false);
     };
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibility);
@@ -407,6 +408,18 @@ export default function App() {
     () => (homeSlides.length > 0 ? homeSlides : HERO_SLIDE_DECK),
     [homeSlides]
   );
+
+  // Immediately pre-warm all Home slideshow photos so next/prev transitions never flicker or stall
+  useEffect(() => {
+    for (const slide of activeHomeSlides) {
+      if (!slide.imageUrl) continue;
+      if (extractFirebaseAssetId(slide.imageUrl)) {
+        void prewarmFirebaseImageUrl(slide.imageUrl);
+      } else {
+        void warmExternalImageUrl(slide.imageUrl);
+      }
+    }
+  }, [activeHomeSlides]);
 
   useEffect(() => {
     if (currentSlide >= activeHomeSlides.length) {
@@ -1057,6 +1070,9 @@ export default function App() {
                         <SheetImage
                           src={slide.imageUrl}
                           alt={slide.title || slide.caption || 'Garden State Warriors Team Photo'}
+                          transitionKey="home-hero-slide"
+                          loading="eager"
+                          fetchPriority="high"
                           wrapperClassName="w-full h-[220px] sm:h-[380px] md:h-[440px] flex items-center justify-center overflow-hidden bg-[#060B08]"
                           className="w-full h-full object-contain"
                         />
@@ -1253,6 +1269,8 @@ export default function App() {
                           <SheetImage
                             src={sp.logoUrl}
                             alt={sp.name || 'Sponsor Logo'}
+                            loading="eager"
+                            fetchPriority="high"
                             wrapperClassName="w-full pt-2"
                             className="h-36 sm:h-44 md:h-48 w-full max-w-md object-contain rounded-xl bg-black/40 p-3 border border-white/10"
                           />
