@@ -92,7 +92,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
   return (
     <div className="space-y-10">
       {/* Sponsors Promotion Hero */}
-      <section className="rounded-2xl bg-gradient-to-b from-[#1E0808] via-[#0E0E0E] to-[#070707] border border-[#DC2626]/45 p-5 sm:p-10 shadow-2xl">
+      <section className="rounded-2xl bg-gradient-to-b from-[#360D0D] via-[#171111] to-[#0A0A0A] border border-[#DC2626]/45 p-5 sm:p-10 shadow-2xl">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           <div className="lg:col-span-8 space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs text-red-gradient font-mono-tabular uppercase tracking-wider">

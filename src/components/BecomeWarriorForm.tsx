@@ -128,7 +128,7 @@ export const BecomeWarriorForm: React.FC<{ onSubmitted?: () => void }> = ({ onSu
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Verified Eligibility & Onboarding */}
-      <div className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-4 sm:p-6 md:p-8 space-y-6">
+      <div className="bg-gradient-to-b from-[#360D0D] via-[#171111] to-[#0A0A0A] border border-[#DC2626]/45 rounded-2xl p-4 sm:p-6 md:p-8 space-y-6 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5 sm:pb-6">
           <div className="space-y-1.5 min-w-0">
             <span className="text-xs font-mono-tabular text-red-gradient block">

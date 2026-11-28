@@ -99,7 +99,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
         className="relative w-full max-w-3xl bg-[#0A0A0A] border-t sm:border border-[#DC2626]/45 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[94dvh] sm:max-h-[90dvh] flex flex-col"
       >
         {/* Top bar (Sticky inside modal, never clipped on mobile) */}
-        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 bg-[#121212] border-b border-white/10 shrink-0">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 bg-gradient-to-b from-[#360D0D] via-[#171111] to-[#0E0E0E] border-b border-[#DC2626]/35 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <img
               src={TEAM_LOGOS.greenGoldCrest}

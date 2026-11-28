@@ -676,7 +676,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#050505] text-white selection:bg-[#DC2626] selection:text-white">
       {/* SLEEK STICKY HEADER (Constrained to max-w-6xl so all single-line nav items fit cleanly) */}
-      <header className="sticky top-0 z-40 bg-[#050505]/95 backdrop-blur-xl border-b border-white/[0.10]">
+      <header className="sticky top-0 z-40 bg-gradient-to-b from-[#2A0B0B]/95 via-[#120B0B]/95 to-[#070707]/95 backdrop-blur-xl border-b border-[#DC2626]/40">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Crest & Name */}
           <button
@@ -1314,7 +1314,7 @@ export default function App() {
         {activeSection === 'about' && (
           <div className="space-y-8">
             {/* About Us Sub-Navigation Bar */}
-            <div className="bg-[#101010] border border-white/10 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="bg-gradient-to-b from-[#360D0D] via-[#171111] to-[#0A0A0A] border border-[#DC2626]/45 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
               <div>
                 <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                   About Us · Garden State Warriors
@@ -1356,7 +1356,7 @@ export default function App() {
                 ABOUT SUB-TAB 1: MISSION
                --------------------------------------------------------------- */}
             {aboutSubTab === 'mission' && (
-              <div className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-5 sm:p-10 space-y-6 max-w-3xl mx-auto">
+              <div className="bg-gradient-to-b from-[#360D0D] via-[#171111] to-[#0A0A0A] border border-[#DC2626]/45 rounded-2xl p-5 sm:p-10 space-y-6 max-w-3xl mx-auto shadow-xl">
                 <div className="flex items-center gap-3">
                   <img
                     src={TEAM_LOGOS.greenGoldCrest}
@@ -1860,7 +1860,7 @@ export default function App() {
             )}
             {aboutSubTab === 'fans' && fans.length > 0 && (
               <div className="space-y-6">
-                <div className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="bg-gradient-to-b from-[#360D0D] via-[#171111] to-[#0A0A0A] border border-[#DC2626]/45 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
                   <div className="space-y-1">
                     <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                       Friends, Families & Pets of the Team
@@ -1939,7 +1939,7 @@ export default function App() {
            =================================================================== */}
         {activeSection === 'events' && (
           <div className="max-w-4xl mx-auto space-y-10">
-            <div className="text-center max-w-2xl mx-auto space-y-2">
+            <div className="bg-gradient-to-b from-[#360D0D] via-[#171111] to-[#0A0A0A] border border-[#DC2626]/45 rounded-2xl p-5 sm:p-8 text-center max-w-2xl mx-auto space-y-2 shadow-xl">
               <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                 Team Schedule & Appearances
               </span>
@@ -2153,7 +2153,7 @@ export default function App() {
            =================================================================== */}
         {activeSection === 'donate' && (
           <div className="max-w-3xl mx-auto space-y-8">
-            <div className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-5 sm:p-8 space-y-6">
+            <div className="bg-gradient-to-b from-[#360D0D] via-[#171111] to-[#0A0A0A] border border-[#DC2626]/45 rounded-2xl p-5 sm:p-8 space-y-6 shadow-xl">
               <div className="flex items-center gap-3">
                 <img
                   src={TEAM_LOGOS.greenGoldCrest}
@@ -2319,7 +2319,7 @@ export default function App() {
            =================================================================== */}
         {activeSection === 'media' && (
           <div className="space-y-8">
-            <div className="text-center max-w-2xl mx-auto space-y-2">
+            <div className="bg-gradient-to-b from-[#360D0D] via-[#171111] to-[#0A0A0A] border border-[#DC2626]/45 rounded-2xl p-5 sm:p-8 text-center max-w-2xl mx-auto space-y-2 shadow-xl">
               <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
                 Official Social Media Viewing Feeds
               </span>
@@ -2344,7 +2344,7 @@ export default function App() {
            =================================================================== */}
         {activeSection === 'contact' && (
           <div className="max-w-2xl mx-auto space-y-6">
-            <div className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-5 sm:p-8 text-center space-y-5">
+            <div className="bg-gradient-to-b from-[#360D0D] via-[#171111] to-[#0A0A0A] border border-[#DC2626]/45 rounded-2xl p-5 sm:p-8 text-center space-y-5 shadow-xl">
               <div className="flex justify-center items-center gap-3">
                 <img
                   src={TEAM_LOGOS.greenGoldCrest}
