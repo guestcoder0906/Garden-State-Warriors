@@ -1421,11 +1421,11 @@ export default function App() {
                       </h2>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       {boardMembers.map((member) => (
                         <div
                           key={member.id}
-                          className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl overflow-hidden flex flex-col justify-between"
+                          className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl overflow-hidden flex flex-col justify-start"
                         >
                           {member.photoUrl && (
                             <SheetImage
@@ -1436,7 +1436,7 @@ export default function App() {
                             />
                           )}
 
-                          <div className="p-4 text-center space-y-1.5 bg-[#0B0B0B] flex-1 flex flex-col justify-center">
+                          <div className="p-4 text-center space-y-1.5 bg-[#0B0B0B] flex-1 flex flex-col justify-start">
                             {member.role && (
                               <span className="text-xs font-bold text-red-gradient uppercase font-display tracking-wider block">
                                 {member.role}
@@ -1476,11 +1476,11 @@ export default function App() {
                       </h2>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl mx-auto">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       {coaches.map((coach) => (
                         <div
                           key={coach.id}
-                          className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl overflow-hidden flex flex-col justify-between"
+                          className="bg-[#101010] border border-[#DC2626]/45 rounded-2xl overflow-hidden flex flex-col justify-start"
                         >
                           {coach.photoUrl && (
                             <SheetImage
@@ -1491,7 +1491,7 @@ export default function App() {
                             />
                           )}
 
-                          <div className="p-4 text-center space-y-1.5 bg-[#0B0B0B] flex-1 flex flex-col justify-center">
+                          <div className="p-4 text-center space-y-1.5 bg-[#0B0B0B] flex-1 flex flex-col justify-start">
                             {coach.role && (
                               <span className="text-xs font-bold text-red-gradient uppercase font-display tracking-wider block">
                                 {coach.role}
