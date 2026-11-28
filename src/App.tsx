@@ -118,6 +118,7 @@ export default function App() {
 
   // Selected Player for Full Profile Modal
   const [selectedPlayerProfile, setSelectedPlayerProfile] = useState<PlayerProfile | null>(null);
+  const testimoniesScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Donate State
   const [selectedDonationAmount, setSelectedDonationAmount] = useState<number>(50);
@@ -471,7 +472,7 @@ export default function App() {
     );
   }, [players]);
 
-  const threeTestimonies = useMemo(() => {
+  const playerTestimonies = useMemo(() => {
     return players.filter((p) => Boolean(p.whatWarriorsMeans && p.whatWarriorsMeans.trim()));
   }, [players]);
 
@@ -1622,23 +1623,60 @@ export default function App() {
                   </section>
                 )}
 
-                {/* Part B: Player Testimonies (Only rendered when WhatWarriorMeans cells are non-empty) */}
-                {threeTestimonies.length > 0 && (
-                  <section className="space-y-5 bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-6">
-                    <div className="border-b border-white/10 pb-3">
-                      <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
-                        What the Warriors Means
-                      </span>
-                      <h2 className="text-2xl font-bold text-white font-display uppercase mt-0.5">
-                        Player Testimonies
-                      </h2>
+                {/* Part B: Player Testimonies (Single horizontally scrollable row for all non-empty WhatWarriorMeans entries) */}
+                {playerTestimonies.length > 0 && (
+                  <section className="space-y-5 bg-[#101010] border border-[#DC2626]/45 rounded-2xl p-5 sm:p-6 min-w-0">
+                    <div className="flex items-end justify-between gap-4 border-b border-white/10 pb-3">
+                      <div className="min-w-0">
+                        <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
+                          What the Warriors Means
+                        </span>
+                        <h2 className="text-2xl font-bold text-white font-display uppercase mt-0.5">
+                          Player Testimonies ({playerTestimonies.length})
+                        </h2>
+                      </div>
+
+                      {playerTestimonies.length > 1 && (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            aria-label="Scroll testimonies left"
+                            onClick={() =>
+                              testimoniesScrollRef.current?.scrollBy({
+                                left: -340,
+                                behavior: 'smooth',
+                              })
+                            }
+                            className="p-1.5 rounded-lg bg-[#090909] border border-white/10 text-white hover:border-[#EF4444] transition-colors"
+                          >
+                            <ChevronLeft className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Scroll testimonies right"
+                            onClick={() =>
+                              testimoniesScrollRef.current?.scrollBy({
+                                left: 340,
+                                behavior: 'smooth',
+                              })
+                            }
+                            className="p-1.5 rounded-lg bg-[#090909] border border-white/10 text-white hover:border-[#EF4444] transition-colors"
+                          >
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      {threeTestimonies.map((testimonyPlayer, idx) => (
+                    <div
+                      ref={testimoniesScrollRef}
+                      className="flex flex-nowrap items-stretch gap-4 overflow-x-auto snap-x snap-mandatory pb-2 scroll-smooth"
+                      style={{ WebkitOverflowScrolling: 'touch' }}
+                    >
+                      {playerTestimonies.map((testimonyPlayer, idx) => (
                         <div
                           key={testimonyPlayer.id}
-                          className="bg-[#090909] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between space-y-4"
+                          className="shrink-0 w-[265px] sm:w-[310px] md:w-[330px] snap-start bg-[#090909] border border-white/[0.08] hover:border-[#DC2626]/55 rounded-xl p-5 flex flex-col justify-between space-y-4 transition-colors"
                         >
                           <div className="space-y-2.5">
                             <div className="flex items-center gap-2.5">
@@ -1648,12 +1686,12 @@ export default function App() {
                                 fallbackSrc={TEAM_LOGOS.greenGoldCrest}
                                 alt={testimonyPlayer.name || 'Warrior'}
                               />
-                              <div>
+                              <div className="min-w-0">
                                 <span className="text-[11px] text-red-gradient font-mono-tabular block">
-                                  Testimony 0{idx + 1}
+                                  Testimony {String(idx + 1).padStart(2, '0')}
                                 </span>
                                 {testimonyPlayer.name && (
-                                  <h3 className="text-sm font-bold text-white font-display uppercase">
+                                  <h3 className="text-sm font-bold text-white font-display uppercase truncate">
                                     {testimonyPlayer.name}
                                   </h3>
                                 )}
@@ -1661,14 +1699,14 @@ export default function App() {
                             </div>
 
                             {testimonyPlayer.whatWarriorsMeans && (
-                              <q className="text-xs text-neutral-300 italic leading-relaxed font-mono-tabular">
+                              <q className="text-xs text-neutral-300 italic leading-relaxed font-mono-tabular block">
                                 {testimonyPlayer.whatWarriorsMeans}
                               </q>
                             )}
                           </div>
 
-                          <div className="pt-2.5 border-t border-white/10 flex items-center justify-between">
-                            <span className="text-[11px] text-neutral-400 font-mono-tabular">
+                          <div className="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+                            <span className="text-[11px] text-neutral-400 font-mono-tabular truncate">
                               {testimonyPlayer.jerseyNumber
                                 ? `#${testimonyPlayer.jerseyNumber}`
                                 : testimonyPlayer.position || ''}
@@ -1676,7 +1714,7 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => setSelectedPlayerProfile(testimonyPlayer)}
-                              className="text-xs font-bold text-red-gradient hover:underline"
+                              className="text-xs font-bold text-red-gradient hover:underline whitespace-nowrap shrink-0"
                             >
                               View Profile →
                             </button>
