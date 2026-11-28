@@ -989,14 +989,6 @@ export default function App() {
                   <p className="text-xs sm:text-sm font-medium text-neutral-200">
                     Operating as <span className="text-red-gradient font-semibold">Garden State Warriors Hockey Club</span>
                   </p>
-                  <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] text-neutral-400 font-mono-tabular">
-                    <a
-                      href="mailto:matthew@gswarriorshockey.com"
-                      className="text-neutral-200 hover:text-red-gradient transition-colors break-all"
-                    >
-                      matthew@gswarriorshockey.com
-                    </a>
-                  </div>
                   <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
                     <button
                       type="button"
