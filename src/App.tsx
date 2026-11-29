@@ -1632,7 +1632,7 @@ export default function App() {
                     <div className="flex items-end justify-between gap-4 border-b border-white/10 pb-3">
                       <div className="min-w-0">
                         <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
-                          What the Warriors Means
+                          What the Garden State Warriors Means to me
                         </span>
                         <h2 className="text-2xl font-bold text-white font-display uppercase mt-0.5">
                           Player Testimonies ({playerTestimonies.length})
