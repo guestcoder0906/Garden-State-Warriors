@@ -1168,14 +1168,6 @@ export default function App() {
                     The organization was established in 2026 to provide therapeutic recreation, physical rehabilitation, mental wellness support, and community camaraderie to injured, ill, and disabled military veterans residing in New Jersey through the sport of amateur ice hockey. The organization operates to foster national and international amateur sports competition under the guidelines of USA Hockey&apos;s Warrior Hockey discipline, promoting holistic healing, stress management, and peer-to-peer transitional support for veterans dealing with physical injuries, PTSD, and other service-connected challenges.
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-neutral-400 font-mono-tabular pt-1">
-                  <a
-                    href="mailto:matthew@gswarriorshockey.com"
-                    className="text-red-gradient hover:underline"
-                  >
-                    matthew@gswarriorshockey.com
-                  </a>
-                </div>
               </div>
 
               {/* 6 U.S. Armed Forces Branches */}
