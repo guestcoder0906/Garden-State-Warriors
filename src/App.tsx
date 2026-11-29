@@ -1750,10 +1750,7 @@ export default function App() {
                   <section className="space-y-5">
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-3">
                       <div>
-                        <span className="text-[11px] text-red-gradient font-mono-tabular uppercase tracking-wider">
-                          Auto-Updated from Google Sheets
-                        </span>
-                        <h2 className="text-2xl font-bold text-white font-display uppercase mt-0.5">
+                        <h2 className="text-2xl font-bold text-white font-display uppercase">
                           Roster & Position Tabs ({filteredPlayers.length})
                         </h2>
                       </div>
