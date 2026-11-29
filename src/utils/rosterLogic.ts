@@ -185,8 +185,102 @@ export function cleanSheetCell(val: unknown): string {
  *   into direct embeddable `https://lh3.googleusercontent.com/d/ID` image URLs
  * - Preserves Firebase Storage URLs, `lh3.googleusercontent.com` in-cell/Google Photos URLs, `data:image/...` URLs, and standard URLs
  */
-export function normalizeSheetImageUrl(val: unknown): string {
+/**
+ * Unwraps Google Sheets `=HYPERLINK("https://...", "Label")` formulas or Markdown `[Label](https://...)`
+ * links into their underlying URL string when a cell represents a direct URL field.
+ */
+export function unwrapHyperlinkOrMarkdownUrl(val: unknown): string {
   const cleaned = cleanSheetCell(val);
+  if (!cleaned) return '';
+
+  const hlMatch = cleaned.match(
+    /^=\s*HYPERLINK\s*\(\s*["']([^"']+)["'](?:\s*[,;]\s*["']([^"']*)["'])?\s*\)$/i
+  );
+  if (hlMatch && hlMatch[1]) {
+    return hlMatch[1].trim();
+  }
+
+  const mdMatch = cleaned.match(/^\[([^\]]*)\]\(<?([^>\s]+)>?\)$/);
+  if (mdMatch && mdMatch[2]) {
+    return mdMatch[2].trim();
+  }
+
+  return cleaned;
+}
+
+/**
+ * Strips Markdown and Google Sheets hyperlink wrappers to plain readable text for matching and search.
+ */
+function stripMarkdownSyntax(raw?: string | null): string {
+  if (!raw) return '';
+  return String(raw)
+    .replace(
+      /=\s*HYPERLINK\s*\(\s*["']([^"']+)["']\s*[,;]\s*["']([^"']*)["']\s*\)/gi,
+      (_m, u, l) => (l || u || '').trim()
+    )
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
+    .replace(/```[\s\S]*?```/g, (block) => block.replace(/^```[^\n]*\n?|```$/g, ''))
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/(\*\*\*|___)(.*?)\1/g, '$2')
+    .replace(/(\*\*|__)(.*?)\1/g, '$2')
+    .replace(/(\*|_)(.*?)\1/g, '$2')
+    .replace(/~~(.*?)~~/g, '$1')
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/^\s*>\s?/gm, '')
+    .replace(/\\([\\`*_{}[\]()#+\-.!~|])/g, '$1')
+    .trim();
+}
+
+function normalizeForSyncMatch(raw?: string | null): string {
+  return stripMarkdownSyntax(raw).toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+function preferRichSheetText(
+  gVal?: string,
+  aVal?: string,
+  hasLiveAppsScript = false
+): string {
+  const gTrim = (gVal || '').trim();
+  const aTrim = (aVal || '').trim();
+  if (!aTrim) return gTrim;
+  if (!gTrim) {
+    return hasLiveAppsScript ? aTrim : '';
+  }
+  if (aTrim === gTrim) return aTrim;
+
+  // When stripped display text matches live gviz, preserve Apps Script's rich hyperlinks & Markdown
+  if (normalizeForSyncMatch(aTrim) === normalizeForSyncMatch(gTrim)) {
+    return aTrim;
+  }
+
+  return gTrim;
+}
+
+function preferResolvedUrl(
+  gVal?: string,
+  aVal?: string,
+  hasLiveAppsScript = false
+): string | undefined {
+  const gClean = unwrapHyperlinkOrMarkdownUrl(gVal);
+  const aClean = unwrapHyperlinkOrMarkdownUrl(aVal);
+  if (!aClean) return gClean || undefined;
+  if (!gClean) {
+    return hasLiveAppsScript ? aClean : undefined;
+  }
+
+  const aLooksValid =
+    isValidWebsiteUrl(aClean) || /^(https?:\/\/|mailto:|tel:|\/)/i.test(aClean);
+  const gLooksValid =
+    isValidWebsiteUrl(gClean) || /^(https?:\/\/|mailto:|tel:|\/)/i.test(gClean);
+
+  if (aLooksValid && !gLooksValid) return aClean;
+  if (gLooksValid && !aLooksValid) return gClean;
+  if (hasLiveAppsScript && aLooksValid) return aClean;
+  return aLooksValid ? aClean : gClean;
+}
+
+export function normalizeSheetImageUrl(val: unknown): string {
+  const cleaned = unwrapHyperlinkOrMarkdownUrl(val);
   if (!cleaned) return '';
 
   // 1. Unwrap =IMAGE("https://...") formula if present
@@ -651,7 +745,14 @@ export function parseSheetRowsToEvents(
     const category = getCell(idxCategory);
     const description = getCell(idxDesc);
     const imageUrl = normalizeSheetImageUrl(getCell(idxImg)) || undefined;
-    const externalUrl = getCell(idxUrl) || undefined;
+    const rawExternalUrl = unwrapHyperlinkOrMarkdownUrl(getCell(idxUrl));
+    const externalUrl = rawExternalUrl
+      ? /^(https?:\/\/|mailto:|tel:|\/)/i.test(rawExternalUrl)
+        ? rawExternalUrl
+        : isValidWebsiteUrl(rawExternalUrl)
+        ? normalizeWebsiteUrl(rawExternalUrl)
+        : rawExternalUrl
+      : undefined;
     const pastCheckbox = hasPastCheckboxCol && isSheetCheckmarkTrue(row[idxPast]);
     const status = getCell(idxStatus) || undefined;
 
@@ -820,10 +921,29 @@ export function isValidWebsiteUrl(input: string): boolean {
  * Ensures a valid website URL includes an http:// or https:// protocol prefix for anchor hrefs.
  */
 export function normalizeWebsiteUrl(input: string): string {
-  const trimmed = String(input || '').trim();
-  if (!trimmed) return '';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://${trimmed}`;
+  const unwrapped = unwrapHyperlinkOrMarkdownUrl(input);
+  if (!unwrapped) return '';
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(unwrapped)) return unwrapped;
+  if (/^(javascript:|data:|vbscript:)/i.test(unwrapped)) return '';
+  return `https://${unwrapped}`;
+}
+
+/**
+ * Resolves a safe clickable href for URL-only sheet columns (Sponsors.Website, Events.ExternalUrl).
+ * Rejects unresolved link-label text (e.g., "Click Here" before rich-text enrichment) and unsafe protocols.
+ */
+export function resolveSafeExternalHref(raw?: string): string {
+  const unwrapped = unwrapHyperlinkOrMarkdownUrl(raw);
+  if (!unwrapped) return '';
+  if (/^(javascript:|data:|vbscript:)/i.test(unwrapped)) return '';
+  if (/^(mailto:|tel:|\/)/i.test(unwrapped)) return unwrapped;
+  if (/^https?:\/\//i.test(unwrapped)) {
+    return isValidWebsiteUrl(unwrapped) ? unwrapped : '';
+  }
+  if (isValidWebsiteUrl(unwrapped)) {
+    return `https://${unwrapped}`;
+  }
+  return '';
 }
 
 /**
@@ -884,7 +1004,8 @@ export function parseSheetRowsToSponsors(rows: string[][]): SponsorItem[] {
     const rawDesc = getCell(idxDesc);
     const message = rawMsg || rawDesc;
     const description = message;
-    const website = getCell(idxWeb) || undefined;
+    const rawWeb = unwrapHyperlinkOrMarkdownUrl(getCell(idxWeb));
+    const website = rawWeb || undefined;
     const logoUrl = normalizeSheetImageUrl(getCell(idxLogo)) || undefined;
 
     if (!name && !logoUrl && !message && !website && !tier) continue;
@@ -1246,7 +1367,8 @@ export function parseAppsScriptPayload(payload: {
       const category = cleanSheetCell(ev.category);
       const description = cleanSheetCell(ev.description);
       const imgCandidate = normalizeSheetImageUrl(ev.imageUrl || ev.flyerPlaceholder);
-      const externalUrl = cleanSheetCell(ev.externalUrl);
+      const rawExt = unwrapHyperlinkOrMarkdownUrl(ev.externalUrl);
+      const externalUrl = rawExt ? normalizeWebsiteUrl(rawExt) : '';
       const status = cleanSheetCell(ev.status);
       if (!title && !date && !location && !description && !imgCandidate) return;
       allEvents.push({
@@ -1277,7 +1399,8 @@ export function parseAppsScriptPayload(payload: {
       const category = cleanSheetCell(ev.category);
       const description = cleanSheetCell(ev.description);
       const imgCandidate = normalizeSheetImageUrl(ev.imageUrl || ev.flyerPlaceholder);
-      const externalUrl = cleanSheetCell(ev.externalUrl);
+      const rawExt = unwrapHyperlinkOrMarkdownUrl(ev.externalUrl);
+      const externalUrl = rawExt ? normalizeWebsiteUrl(rawExt) : '';
       const status = cleanSheetCell(ev.status);
       if (!title && !date && !location && !description && !imgCandidate) return;
       allPastEvents.push({
@@ -1334,7 +1457,7 @@ export function parseAppsScriptPayload(payload: {
       const tier = cleanSheetCell(sp.tier);
       const message = cleanSheetCell(sp.message || sp.description);
       const description = message;
-      const website = cleanSheetCell(sp.website) || undefined;
+      const website = unwrapHyperlinkOrMarkdownUrl(sp.website) || undefined;
       const logoUrl = normalizeSheetImageUrl(sp.logoUrl || sp.photoUrl || sp.imageUrl) || undefined;
       if (!name && !logoUrl && !message && !website && !tier) return;
       allSponsors.push({
@@ -1417,7 +1540,7 @@ export function filterPlayers(
     }
     if (searchQuery && searchQuery.trim() !== '') {
       const q = searchQuery.trim().toLowerCase();
-      const hay = `${p.name} ${p.jerseyNumber} ${p.rank} ${p.branch} ${p.position} ${p.tierTab} ${p.hometown || ''}`.toLowerCase();
+      const hay = `${p.name} ${stripMarkdownSyntax(p.name)} ${p.jerseyNumber} ${p.rank} ${p.branch} ${p.position} ${p.tierTab} ${p.hometown || ''} ${stripMarkdownSyntax(p.hometown || '')}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1452,6 +1575,7 @@ export function mergeDynamicSyncResults(
     return appsScriptRes || fallbackCache || null;
   }
 
+  const hasLiveAppsScript = Boolean(appsScriptRes);
   const enrichmentSource = appsScriptRes || fallbackCache;
   if (!enrichmentSource) return gvizRes;
 
@@ -1476,7 +1600,7 @@ export function mergeDynamicSyncResults(
 
   const usedAIndices = new Set<number>();
   const players: PlayerProfile[] = gPlayers.map((gp, idx) => {
-    const gpName = (gp.name || '').trim().toLowerCase();
+    const gpName = normalizeForSyncMatch(gp.name);
     let matchIdx = -1;
 
     // 1. Exact index match when name also matches
@@ -1484,7 +1608,7 @@ export function mergeDynamicSyncResults(
     if (
       sameIdxPlayer &&
       !usedAIndices.has(idx) &&
-      (sameIdxPlayer.name || '').trim().toLowerCase() === gpName
+      normalizeForSyncMatch(sameIdxPlayer.name) === gpName
     ) {
       matchIdx = idx;
     }
@@ -1494,12 +1618,12 @@ export function mergeDynamicSyncResults(
       matchIdx = aPlayers.findIndex(
         (ap, i) =>
           !usedAIndices.has(i) &&
-          (ap.name || '').trim().toLowerCase() === gpName &&
+          normalizeForSyncMatch(ap.name) === gpName &&
           (!gp.jerseyNumber || !ap.jerseyNumber || ap.jerseyNumber === gp.jerseyNumber)
       );
       if (matchIdx === -1) {
         matchIdx = aPlayers.findIndex(
-          (ap, i) => !usedAIndices.has(i) && (ap.name || '').trim().toLowerCase() === gpName
+          (ap, i) => !usedAIndices.has(i) && normalizeForSyncMatch(ap.name) === gpName
         );
       }
     }
@@ -1509,16 +1633,62 @@ export function mergeDynamicSyncResults(
     const ap = aPlayers[matchIdx];
     const gpMedia = Array.isArray(gp.mediaGallery) ? gp.mediaGallery : [];
     const apMedia = Array.isArray(ap.mediaGallery) ? ap.mediaGallery : [];
+
+    const name = preferRichSheetText(gp.name, ap.name, hasLiveAppsScript);
+    const firstName = preferRichSheetText(gp.firstName, ap.firstName, hasLiveAppsScript) || undefined;
+    const lastName = preferRichSheetText(gp.lastName, ap.lastName, hasLiveAppsScript) || undefined;
+    const rank = preferRichSheetText(gp.rank, ap.rank, hasLiveAppsScript);
+    const branch = preferRichSheetText(gp.branch, ap.branch, hasLiveAppsScript);
+    const position = preferRichSheetText(gp.position, ap.position, hasLiveAppsScript);
+    const tierTab = preferRichSheetText(gp.tierTab, ap.tierTab, hasLiveAppsScript);
+    const hometown = preferRichSheetText(gp.hometown, ap.hometown, hasLiveAppsScript) || undefined;
+    const yearsOfService = preferRichSheetText(gp.yearsOfService, ap.yearsOfService, hasLiveAppsScript);
+    const bio = preferRichSheetText(gp.bio, ap.bio, hasLiveAppsScript);
+    const whatWarriorsMeans = preferRichSheetText(
+      gp.whatWarriorsMeans,
+      ap.whatWarriorsMeans,
+      hasLiveAppsScript
+    );
+    const experience = preferRichSheetText(gp.experience, ap.experience, hasLiveAppsScript) || undefined;
+    const preferredContact =
+      preferRichSheetText(gp.preferredContact, ap.preferredContact, hasLiveAppsScript) || undefined;
+    const questionsInfo =
+      preferRichSheetText(gp.questionsInfo, ap.questionsInfo, hasLiveAppsScript) || undefined;
+    const phone = preferRichSheetText(gp.phone, ap.phone, hasLiveAppsScript) || undefined;
+    const email = preferRichSheetText(gp.email, ap.email, hasLiveAppsScript) || undefined;
+    const shortCaption = [
+      rank,
+      branch,
+      gp.jerseyNumber ? `#${gp.jerseyNumber}` : '',
+      position,
+      hometown || '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+
     return {
       ...gp,
+      name,
+      firstName,
+      lastName,
+      rank,
+      branch,
+      position,
+      tierTab,
+      hometown,
+      yearsOfService,
+      shortCaption,
+      bio,
+      whatWarriorsMeans,
+      isTestimonyFeatured: Boolean(whatWarriorsMeans),
       jerseyPhotoUrl: gp.jerseyPhotoUrl || ap.jerseyPhotoUrl,
       profilePictureUrl: gp.profilePictureUrl || ap.profilePictureUrl,
       militaryPhotoUrl: gp.militaryPhotoUrl || ap.militaryPhotoUrl,
-      preferredContact: gp.preferredContact || ap.preferredContact,
-      questionsInfo: gp.questionsInfo || ap.questionsInfo,
-      experience: gp.experience || ap.experience,
-      phone: gp.phone || ap.phone,
-      email: gp.email || ap.email,
+      preferredContact,
+      questionsInfo,
+      experience,
+      phone,
+      email,
       mediaGallery: gpMedia.length > 0 ? gpMedia : apMedia,
     };
   });
@@ -1531,29 +1701,29 @@ export function mergeDynamicSyncResults(
     }
     return gList.map((gs, idx) => {
       const sameIdx = aList[idx];
+      const gsKey = normalizeForSyncMatch(gs.name);
       const match =
-        (sameIdx &&
-          (sameIdx.name || '').trim().toLowerCase() === (gs.name || '').trim().toLowerCase()
-          ? sameIdx
-          : undefined) ||
+        (sameIdx && normalizeForSyncMatch(sameIdx.name) === gsKey ? sameIdx : undefined) ||
         aList.find(
-          (as) =>
-            as.name &&
-            gs.name &&
-            as.name.trim().toLowerCase() === gs.name.trim().toLowerCase()
+          (as) => gsKey && normalizeForSyncMatch(as.name) === gsKey
         ) ||
         aList[idx];
       if (!match) return gs;
       return {
         ...gs,
-        name: gs.name || match.name,
-        role: gs.role || match.role,
-        caption: gs.caption || match.caption,
-        branchOrBackground: gs.branchOrBackground || match.branchOrBackground,
-        rank: gs.rank || match.rank,
-        serviceEra: gs.serviceEra || match.serviceEra,
-        hometown: gs.hometown || match.hometown,
-        whatWarriorMeans: gs.whatWarriorMeans || match.whatWarriorMeans,
+        name: preferRichSheetText(gs.name, match.name, hasLiveAppsScript),
+        role: preferRichSheetText(gs.role, match.role, hasLiveAppsScript),
+        caption: preferRichSheetText(gs.caption, match.caption, hasLiveAppsScript),
+        branchOrBackground:
+          preferRichSheetText(gs.branchOrBackground, match.branchOrBackground, hasLiveAppsScript) ||
+          undefined,
+        rank: preferRichSheetText(gs.rank, match.rank, hasLiveAppsScript) || undefined,
+        serviceEra:
+          preferRichSheetText(gs.serviceEra, match.serviceEra, hasLiveAppsScript) || undefined,
+        hometown: preferRichSheetText(gs.hometown, match.hometown, hasLiveAppsScript) || undefined,
+        whatWarriorMeans:
+          preferRichSheetText(gs.whatWarriorMeans, match.whatWarriorMeans, hasLiveAppsScript) ||
+          undefined,
         photoUrl: gs.photoUrl || match.photoUrl,
         militaryPhotoUrl: gs.militaryPhotoUrl || match.militaryPhotoUrl,
         mediaGallery:
@@ -1567,43 +1737,68 @@ export function mergeDynamicSyncResults(
   const allEnrichedEvents = [...aEvents, ...aPastEvents];
   const events = gEvents.map((ge, idx) => {
     const geKey = getEventCanonicalKey(ge);
+    const geTitleKey = normalizeForSyncMatch(ge.title);
     const match =
       allEnrichedEvents.find(
         (ae) =>
           (geKey && getEventCanonicalKey(ae) === geKey) ||
-          (ae.title &&
-            ge.title &&
-            ae.title.trim().toLowerCase() === ge.title.trim().toLowerCase())
+          (geTitleKey && normalizeForSyncMatch(ae.title) === geTitleKey)
       ) || aEvents[idx];
-    return match ? { ...ge, imageUrl: ge.imageUrl || match.imageUrl } : ge;
+    if (!match) return ge;
+    return {
+      ...ge,
+      title: preferRichSheetText(ge.title, match.title, hasLiveAppsScript),
+      date: preferRichSheetText(ge.date, match.date, hasLiveAppsScript),
+      time: preferRichSheetText(ge.time, match.time, hasLiveAppsScript) || undefined,
+      location: preferRichSheetText(ge.location, match.location, hasLiveAppsScript),
+      category: preferRichSheetText(ge.category, match.category, hasLiveAppsScript),
+      description: preferRichSheetText(ge.description, match.description, hasLiveAppsScript),
+      status: preferRichSheetText(ge.status, match.status, hasLiveAppsScript) || undefined,
+      externalUrl: preferResolvedUrl(ge.externalUrl, match.externalUrl, hasLiveAppsScript),
+      imageUrl: ge.imageUrl || match.imageUrl,
+    };
   });
 
   const fans = gFans.map((gf, idx) => {
+    const gfKey = normalizeForSyncMatch(gf.title);
     const match =
-      aFans.find(
-        (af) =>
-          af.title &&
-          gf.title &&
-          af.title.trim().toLowerCase() === gf.title.trim().toLowerCase()
-      ) || aFans[idx];
-    return match ? { ...gf, photoUrl: gf.photoUrl || match.photoUrl } : gf;
+      aFans.find((af) => gfKey && normalizeForSyncMatch(af.title) === gfKey) || aFans[idx];
+    if (!match) return gf;
+    return {
+      ...gf,
+      title: preferRichSheetText(gf.title, match.title, hasLiveAppsScript),
+      roleLabel:
+        preferRichSheetText(gf.roleLabel, match.roleLabel, hasLiveAppsScript) || undefined,
+      relatedPlayer:
+        preferRichSheetText(gf.relatedPlayer, match.relatedPlayer, hasLiveAppsScript) || undefined,
+      caption: preferRichSheetText(gf.caption, match.caption, hasLiveAppsScript),
+      photoUrl: gf.photoUrl || match.photoUrl,
+    };
   });
 
   const sponsors = gSponsors.map((gs, idx) => {
     const sameIdx = aSponsors[idx];
+    const gsKey = normalizeForSyncMatch(gs.name);
     const match =
-      (sameIdx &&
-        (sameIdx.name || '').trim().toLowerCase() === (gs.name || '').trim().toLowerCase()
-        ? sameIdx
-        : undefined) ||
-      aSponsors.find(
-        (as) =>
-          as.name &&
-          gs.name &&
-          as.name.trim().toLowerCase() === gs.name.trim().toLowerCase()
-      ) ||
+      (sameIdx && normalizeForSyncMatch(sameIdx.name) === gsKey ? sameIdx : undefined) ||
+      aSponsors.find((as) => gsKey && normalizeForSyncMatch(as.name) === gsKey) ||
       aSponsors[idx];
-    return match ? { ...gs, logoUrl: gs.logoUrl || match.logoUrl } : gs;
+    if (!match) return gs;
+    const message =
+      preferRichSheetText(
+        gs.message || gs.description,
+        match.message || match.description,
+        hasLiveAppsScript
+      ) || undefined;
+    return {
+      ...gs,
+      name: preferRichSheetText(gs.name, match.name, hasLiveAppsScript),
+      tier: preferRichSheetText(gs.tier, match.tier, hasLiveAppsScript),
+      description: message || '',
+      message,
+      website: preferResolvedUrl(gs.website, match.website, hasLiveAppsScript),
+      logoUrl: gs.logoUrl || match.logoUrl,
+    };
   });
 
   const detectedTabs = Array.from(new Set([...gDetectedTabs, ...aDetectedTabs]));
@@ -1627,6 +1822,14 @@ export function mergeDynamicSyncResults(
       mergedPastMap.set(key, {
         ...existing,
         ...ev,
+        title: preferRichSheetText(existing.title, ev.title, hasLiveAppsScript),
+        date: preferRichSheetText(existing.date, ev.date, hasLiveAppsScript),
+        time: preferRichSheetText(existing.time, ev.time, hasLiveAppsScript) || undefined,
+        location: preferRichSheetText(existing.location, ev.location, hasLiveAppsScript),
+        category: preferRichSheetText(existing.category, ev.category, hasLiveAppsScript),
+        description: preferRichSheetText(existing.description, ev.description, hasLiveAppsScript),
+        status: preferRichSheetText(existing.status, ev.status, hasLiveAppsScript) || undefined,
+        externalUrl: preferResolvedUrl(existing.externalUrl, ev.externalUrl, hasLiveAppsScript),
         imageUrl: ev.imageUrl || existing.imageUrl,
         archivedAt: ev.archivedAt || existing.archivedAt,
         isPast: true,
@@ -1642,14 +1845,18 @@ export function mergeDynamicSyncResults(
     homeSlides = aSlides;
   } else if (gSlides.length > 0) {
     homeSlides = gSlides.map((gs, idx) => {
+      const gsKey = normalizeForSyncMatch(gs.title);
       const match =
-        aSlides.find(
-          (as) =>
-            as.title &&
-            gs.title &&
-            as.title.trim().toLowerCase() === gs.title.trim().toLowerCase()
-        ) || aSlides[idx];
-      return match ? { ...gs, imageUrl: gs.imageUrl || match.imageUrl } : gs;
+        aSlides.find((as) => gsKey && normalizeForSyncMatch(as.title) === gsKey) || aSlides[idx];
+      if (!match) return gs;
+      return {
+        ...gs,
+        title: preferRichSheetText(gs.title, match.title, hasLiveAppsScript),
+        caption: preferRichSheetText(gs.caption, match.caption, hasLiveAppsScript),
+        tag: preferRichSheetText(gs.tag, match.tag, hasLiveAppsScript) || undefined,
+        dateLabel: preferRichSheetText(gs.dateLabel, match.dateLabel, hasLiveAppsScript) || undefined,
+        imageUrl: gs.imageUrl || match.imageUrl,
+      };
     });
   } else {
     homeSlides = aSlides;
@@ -1700,9 +1907,9 @@ const MONTH_INDEX_MAP: Record<string, number> = {
  * live and archived/deleted events across syncs.
  */
 export function getEventCanonicalKey(ev: Pick<ClubEvent, 'title' | 'date' | 'location'>): string {
-  const title = (ev.title || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  const date = (ev.date || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  const location = (ev.location || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const title = stripMarkdownSyntax(ev.title).toLowerCase().replace(/\s+/g, ' ');
+  const date = stripMarkdownSyntax(ev.date).toLowerCase().replace(/\s+/g, ' ');
+  const location = stripMarkdownSyntax(ev.location).toLowerCase().replace(/\s+/g, ' ');
   if (!title && !date && !location) return '';
   return `${title}|${date}|${location}`;
 }

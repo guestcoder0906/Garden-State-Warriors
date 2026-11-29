@@ -8,10 +8,11 @@ import {
   Shield,
   ArrowDown,
 } from 'lucide-react';
-import { SponsorItem, normalizeWebsiteUrl } from '../utils/rosterLogic';
+import { SponsorItem, resolveSafeExternalHref } from '../utils/rosterLogic';
 import { TEAM_LOGOS } from '../data/seedData';
 import { RecaptchaWidget } from './RecaptchaWidget';
 import { SheetImage } from './SheetImage';
+import { SheetMarkdown, extractMarkdownPlainText } from './SheetMarkdown';
 
 interface SponsorsPageProps {
   sponsors: SponsorItem[];
@@ -550,7 +551,8 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {sponsors.map((sp) => {
               const sponsorMsg = (sp.message || sp.description || '').trim();
-              const hasTextInfo = Boolean(sp.tier || sp.name || sponsorMsg || sp.website);
+              const websiteHref = resolveSafeExternalHref(sp.website);
+              const hasTextInfo = Boolean(sp.tier || sp.name || sponsorMsg || websiteHref);
               return (
                 <article
                   key={sp.id}
@@ -560,22 +562,22 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
                     <div className="space-y-2">
                       {sp.tier && (
                         <span className="text-xs font-mono-tabular text-red-gradient font-bold uppercase tracking-wider block">
-                          {sp.tier}
+                          <SheetMarkdown text={sp.tier} inline inheritColor />
                         </span>
                       )}
                       {sp.name && (
                         <h3 className="text-xl font-bold text-white font-display uppercase">
-                          {sp.name}
+                          <SheetMarkdown text={sp.name} inline inheritColor />
                         </h3>
                       )}
                       {sponsorMsg && (
-                        <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-mono-tabular italic">
-                          <q>{sponsorMsg}</q>
-                        </p>
+                        <div className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-mono-tabular italic">
+                          <SheetMarkdown text={sponsorMsg} />
+                        </div>
                       )}
-                      {sp.website && (
+                      {websiteHref && (
                         <a
-                          href={normalizeWebsiteUrl(sp.website)}
+                          href={websiteHref}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F87171] hover:underline pt-1"
@@ -590,7 +592,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({
                   {sp.logoUrl && (
                     <SheetImage
                       src={sp.logoUrl}
-                      alt={sp.name || 'Sponsor Logo'}
+                      alt={extractMarkdownPlainText(sp.name) || 'Sponsor Logo'}
                       wrapperClassName="w-full pt-2 border-t border-white/[0.06]"
                       className="h-40 sm:h-48 w-full object-contain rounded-xl bg-black/40 p-3 border border-white/10"
                     />

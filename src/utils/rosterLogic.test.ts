@@ -17,7 +17,13 @@ import {
   parseEventEndDate,
   isEventPast,
   splitAndSortEvents,
+  unwrapHyperlinkOrMarkdownUrl,
+  resolveSafeExternalHref,
 } from './rosterLogic.ts';
+import {
+  sanitizeMarkdownHref,
+  extractMarkdownPlainText,
+} from '../components/SheetMarkdown.tsx';
 import {
   validateWarriorApplicationInput,
   verifyAntiSpamSubmission,
@@ -597,3 +603,177 @@ test('mergeDynamicSyncResults safely handles null gvizRes when fallbackCache is 
   assert.deepEqual(partialMerged.sponsors, []);
 });
 
+test('Hyperlink unwrapping, safe markdown href sanitization, and markdown plain text extraction work cleanly', () => {
+  assert.equal(
+    unwrapHyperlinkOrMarkdownUrl('=HYPERLINK("https://gswarriorshockey.com", "Official Site")'),
+    'https://gswarriorshockey.com'
+  );
+  assert.equal(
+    unwrapHyperlinkOrMarkdownUrl('[Sponsor Website](https://example.org/support)'),
+    'https://example.org/support'
+  );
+  assert.equal(
+    normalizeWebsiteUrl('[Visit Sponsor](www.example.org/hockey)'),
+    'https://www.example.org/hockey'
+  );
+  assert.equal(
+    normalizeSheetImageUrl('=HYPERLINK("https://lh3.googleusercontent.com/d/photo123", "Photo")'),
+    'https://lh3.googleusercontent.com/d/photo123'
+  );
+
+  // Security: safe protocols allowed, javascript:/data: rejected
+  assert.equal(sanitizeMarkdownHref('https://njveterans.org/tickets'), 'https://njveterans.org/tickets');
+  assert.equal(sanitizeMarkdownHref('www.usahockey.com'), 'https://www.usahockey.com');
+  assert.equal(sanitizeMarkdownHref('matthew@gswarriorshockey.com'), 'mailto:matthew@gswarriorshockey.com');
+  assert.equal(sanitizeMarkdownHref('javascript:alert(1)'), '');
+  assert.equal(sanitizeMarkdownHref('data:text/html,<script>alert(1)</script>'), '');
+
+  // Plain-text stripping preserves readable content
+  assert.equal(
+    extractMarkdownPlainText('**USMC Veteran** · Check [Devils Night](https://example.com) and *more*'),
+    'USMC Veteran · Check Devils Night and more'
+  );
+});
+
+test('mergeDynamicSyncResults preserves Apps Script hyperlinks-with-text-name and Markdown formatting when gviz only sees plain display text', () => {
+  // gviz/tq strips Ctrl+K rich-text links and Bold/Italic formatting to plain display words
+  const gvizRes = parseAppsScriptPayload({
+    sheets: {
+      'Garden State Warriors Roster': [
+        [...EXACT_SHEET_HEADERS],
+        [
+          'Miller',
+          'James',
+          '21',
+          'F',
+          'Captains',
+          'U.S. Army',
+          'CPT',
+          '2012-2020',
+          'Morristown, NJ',
+          'Captain',
+          '',
+          '',
+          'Plays with USA Hockey and supports NJ Veterans.',
+          'Proud to skate with the Warriors.',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ],
+      ],
+      Board: [
+        ['Role', 'Name', 'Caption', 'PhotoUrl', 'Military Branch', 'Military Rank'],
+        ['President', 'Scott Dadain', 'Visit Team Site for updates.', '', 'Navy', ''],
+      ],
+      Events: [
+        ['Title', 'Date', 'Time', 'Location', 'Category', 'Description', 'FlyerUrl', 'ExternalUrl', 'Past Event'],
+        ['Devils Game', '12/20/2026', '7:00 PM', 'Prudential Center', 'Game', 'Get Tickets Here now.', '', 'Buy Tickets', 'FALSE'],
+      ],
+      Sponsors: [
+        ['Verified', 'Timestamp', 'Submitted', 'Name', 'Phone', 'Email', 'Preferred Contact', 'Website', 'Message', 'LogoUrl', 'Tier'],
+        ['TRUE', '11/5/2026', '11/5/2026', 'Acme Veterans Fund', '', '', 'Email', 'Official Website', 'Thank you Warriors!', '', 'Gold Sponsor'],
+      ],
+      'Home Slides': [
+        ['Title', 'Caption', 'ImageUrl', 'Tag', 'DateLabel'],
+        ['Championship Game', 'Watch Full Highlights on Instagram', 'https://example.com/slide.jpg', '@njveteranhockey', 'Nov 2026'],
+      ],
+    },
+  });
+
+  // Apps Script extracts [Text Name](url) and **bold**/*italic* from RichTextValues and Formulas
+  const appsScriptRes = parseAppsScriptPayload({
+    sheets: {
+      'Garden State Warriors Roster': [
+        [...EXACT_SHEET_HEADERS],
+        [
+          'Miller',
+          '**James**',
+          '21',
+          'F',
+          'Captains',
+          'U.S. Army',
+          'CPT',
+          '2012-2020',
+          'Morristown, NJ',
+          'Captain',
+          '',
+          '',
+          'Plays with [USA Hockey](https://www.usahockey.com) and supports **NJ Veterans**.',
+          '*Proud* to skate with [the Warriors](https://gswarriorshockey.com).',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ],
+      ],
+      Board: [
+        ['Role', 'Name', 'Caption', 'PhotoUrl', 'Military Branch', 'Military Rank'],
+        ['**President**', 'Scott Dadain', 'Visit [Team Site](https://gswarriorshockey.com) for updates.', '', 'Navy', ''],
+      ],
+      Events: [
+        ['Title', 'Date', 'Time', 'Location', 'Category', 'Description', 'FlyerUrl', 'ExternalUrl', 'Past Event'],
+        ['**Devils Game**', '12/20/2026', '7:00 PM', '[Prudential Center](https://prucenter.com)', 'Game', 'Get [Tickets Here](https://tickets.example.com) now.', '', '[Buy Tickets](https://tickets.example.com/buy)', 'FALSE'],
+      ],
+      Sponsors: [
+        ['Verified', 'Timestamp', 'Submitted', 'Name', 'Phone', 'Email', 'Preferred Contact', 'Website', 'Message', 'LogoUrl', 'Tier'],
+        ['TRUE', '11/5/2026', '11/5/2026', '**Acme Veterans Fund**', '', '', 'Email', '[Official Website](https://acmeveterans.org)', 'Thank you **Warriors**!', '', 'Gold Sponsor'],
+      ],
+      'Home Slides': [
+        ['Title', 'Caption', 'ImageUrl', 'Tag', 'DateLabel'],
+        ['Championship Game', 'Watch [Full Highlights](https://instagram.com/njveteranhockey) on Instagram', 'https://example.com/slide.jpg', '@njveteranhockey', 'Nov 2026'],
+      ],
+    },
+  });
+
+  const merged = mergeDynamicSyncResults(appsScriptRes, gvizRes);
+  assert.ok(merged);
+  assert.equal(merged.players[0].name, '**James** Miller');
+  assert.equal(
+    merged.players[0].bio,
+    'Plays with [USA Hockey](https://www.usahockey.com) and supports **NJ Veterans**.'
+  );
+  assert.equal(
+    merged.players[0].whatWarriorsMeans,
+    '*Proud* to skate with [the Warriors](https://gswarriorshockey.com).'
+  );
+  assert.equal(merged.staff[0].role, '**President**');
+  assert.equal(
+    merged.staff[0].caption,
+    'Visit [Team Site](https://gswarriorshockey.com) for updates.'
+  );
+  assert.equal(merged.events[0].title, '**Devils Game**');
+  assert.equal(merged.events[0].location, '[Prudential Center](https://prucenter.com)');
+  assert.equal(merged.events[0].description, 'Get [Tickets Here](https://tickets.example.com) now.');
+  assert.equal(merged.events[0].externalUrl, 'https://tickets.example.com/buy');
+  assert.equal(merged.sponsors[0].name, '**Acme Veterans Fund**');
+  assert.equal(merged.sponsors[0].message, 'Thank you **Warriors**!');
+  assert.equal(merged.sponsors[0].website, 'https://acmeveterans.org');
+  assert.equal(
+    merged.homeSlides?.[0].caption,
+    'Watch [Full Highlights](https://instagram.com/njveteranhockey) on Instagram'
+  );
+
+  // resolveSafeExternalHref rejects unresolved plain display labels but allows real URLs
+  assert.equal(resolveSafeExternalHref('Buy Tickets'), '');
+  assert.equal(resolveSafeExternalHref('https://tickets.example.com/buy'), 'https://tickets.example.com/buy');
+  assert.equal(resolveSafeExternalHref('[Official Site](https://acmeveterans.org)'), 'https://acmeveterans.org');
+
+  // If live gviz shows the user actually changed the wording in a cell, live gviz wins over stale cache
+  const editedGviz = parseAppsScriptPayload({
+    sheets: {
+      Board: [
+        ['Role', 'Name', 'Caption', 'PhotoUrl', 'Military Branch', 'Military Rank'],
+        ['President', 'Scott Dadain', 'Brand new updated board bio.', '', 'Navy', ''],
+      ],
+    },
+  });
+  const editedMerged = mergeDynamicSyncResults(null, editedGviz, merged);
+  assert.equal(editedMerged?.staff[0].caption, 'Brand new updated board bio.');
+});

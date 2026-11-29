@@ -23,7 +23,7 @@ import {
   HomeSlide,
   filterPlayers,
   isValidWebsiteUrl,
-  normalizeWebsiteUrl,
+  resolveSafeExternalHref,
   splitAndSortEvents,
 } from './utils/rosterLogic';
 import {
@@ -68,6 +68,7 @@ import { BecomeWarriorForm } from './components/BecomeWarriorForm';
 import { SponsorsPage } from './components/SponsorsPage';
 import { MilitaryBranchCrest } from './components/MilitaryBranchCrest';
 import { SheetImage, PlayerPhotoPair, WarriorAvatar, warmExternalImageUrl } from './components/SheetImage';
+import { SheetMarkdown, extractMarkdownPlainText } from './components/SheetMarkdown';
 
 type TopSection =
   | 'home'
@@ -354,8 +355,9 @@ export default function App() {
       setPlayers(sheetData.players);
       setSelectedPlayerProfile((prev) => {
         if (!prev) return null;
+        const prevPlain = extractMarkdownPlainText(prev.name).toLowerCase();
         const stillExists = sheetData.players.find(
-          (p) => p.name.trim().toLowerCase() === prev.name.trim().toLowerCase()
+          (p) => extractMarkdownPlainText(p.name).toLowerCase() === prevPlain
         );
         return stillExists || null;
       });
@@ -1072,7 +1074,10 @@ export default function App() {
                             {s.imageUrl ? (
                               <SheetImage
                                 src={s.imageUrl}
-                                alt={s.title || s.caption || `Garden State Warriors Team Photo ${idx + 1}`}
+                                alt={
+                                  extractMarkdownPlainText(s.title || s.caption) ||
+                                  `Garden State Warriors Team Photo ${idx + 1}`
+                                }
                                 loading="eager"
                                 fetchPriority={isActive ? 'high' : 'low'}
                                 wrapperClassName="w-full h-full flex items-center justify-center overflow-hidden bg-[#050505]"
@@ -1094,10 +1099,14 @@ export default function App() {
                           {(slide.tag || slide.dateLabel) && (
                             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-tabular text-neutral-400">
                               {slide.tag && (
-                                <span className="text-red-gradient font-semibold">{slide.tag}</span>
+                                <span className="text-red-gradient font-semibold">
+                                  <SheetMarkdown text={slide.tag} inline inheritColor />
+                                </span>
                               )}
                               {slide.tag && slide.dateLabel && <span aria-hidden="true">·</span>}
-                              {slide.dateLabel && <span>{slide.dateLabel}</span>}
+                              {slide.dateLabel && (
+                                <SheetMarkdown text={slide.dateLabel} inline inheritColor />
+                              )}
                             </div>
                           )}
                           {slide.title && (
@@ -1105,13 +1114,13 @@ export default function App() {
                               className="text-lg sm:text-xl font-extrabold text-white font-display uppercase tracking-wide"
                               style={{ textWrap: 'balance' }}
                             >
-                              {slide.title}
+                              <SheetMarkdown text={slide.title} inline inheritColor />
                             </h2>
                           )}
                           {slide.caption && (
-                            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-                              {slide.caption}
-                            </p>
+                            <div className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+                              <SheetMarkdown text={slide.caption} />
+                            </div>
                           )}
                         </div>
 
@@ -1121,7 +1130,7 @@ export default function App() {
                               <button
                                 key={s.id}
                                 type="button"
-                                aria-label={`Go to slide ${idx + 1}: ${s.title || 'Team Photo'}`}
+                                aria-label={`Go to slide ${idx + 1}: ${extractMarkdownPlainText(s.title) || 'Team Photo'}`}
                                 onClick={() => setCurrentSlide(idx)}
                                 className={`h-1.5 rounded-full transition-all ${
                                   idx === currentSlide
@@ -1234,7 +1243,8 @@ export default function App() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {sponsors.map((sp) => {
                     const sponsorMsg = (sp.message || sp.description || '').trim();
-                    const hasTextInfo = Boolean(sp.tier || sp.name || sponsorMsg || sp.website);
+                    const websiteHref = resolveSafeExternalHref(sp.website);
+                    const hasTextInfo = Boolean(sp.tier || sp.name || sponsorMsg || websiteHref);
                     return (
                       <div
                         key={sp.id}
@@ -1244,22 +1254,22 @@ export default function App() {
                           <div className="space-y-1.5">
                             {sp.tier && (
                               <span className="text-[11px] font-mono-tabular text-red-gradient block">
-                                {sp.tier}
+                                <SheetMarkdown text={sp.tier} inline inheritColor />
                               </span>
                             )}
                             {sp.name && (
                               <h3 className="text-lg font-bold text-white font-display uppercase">
-                                {sp.name}
+                                <SheetMarkdown text={sp.name} inline inheritColor />
                               </h3>
                             )}
                             {sponsorMsg && (
-                              <p className="text-xs text-neutral-300 leading-relaxed font-mono-tabular italic">
-                                <q>{sponsorMsg}</q>
-                              </p>
+                              <div className="text-xs text-neutral-300 leading-relaxed font-mono-tabular italic">
+                                <SheetMarkdown text={sponsorMsg} />
+                              </div>
                             )}
-                            {sp.website && (
+                            {websiteHref && (
                               <a
-                                href={normalizeWebsiteUrl(sp.website)}
+                                href={websiteHref}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 text-xs text-[#F87171] hover:underline pt-1"
@@ -1273,7 +1283,7 @@ export default function App() {
                         {sp.logoUrl && (
                           <SheetImage
                             src={sp.logoUrl}
-                            alt={sp.name || 'Sponsor Logo'}
+                            alt={extractMarkdownPlainText(sp.name) || 'Sponsor Logo'}
                             loading="eager"
                             fetchPriority="high"
                             wrapperClassName="w-full pt-2"
@@ -1422,7 +1432,7 @@ export default function App() {
                           {member.photoUrl && (
                             <SheetImage
                               src={member.photoUrl}
-                              alt={member.name || member.role || 'Board Member'}
+                              alt={extractMarkdownPlainText(member.name || member.role) || 'Board Member'}
                               wrapperClassName="aspect-square bg-[#090909] overflow-hidden"
                               className="w-full h-full object-cover"
                             />
@@ -1431,23 +1441,27 @@ export default function App() {
                           <div className="p-4 text-center space-y-1.5 bg-[#0B0B0B] flex-1 flex flex-col justify-start">
                             {member.role && (
                               <span className="text-xs font-bold text-red-gradient uppercase font-display tracking-wider block">
-                                {member.role}
+                                <SheetMarkdown text={member.role} inline inheritColor />
                               </span>
                             )}
                             {member.name && (
                               <h3 className="text-sm font-bold text-white font-mono-tabular">
-                                {member.name}
+                                <SheetMarkdown text={member.name} inline inheritColor />
                               </h3>
                             )}
                             {(member.rank || member.branchOrBackground) && (
                               <p className="text-[11px] text-neutral-400 font-mono-tabular">
-                                {[member.rank, member.branchOrBackground].filter(Boolean).join(' · ')}
+                                <SheetMarkdown
+                                  text={[member.rank, member.branchOrBackground].filter(Boolean).join(' · ')}
+                                  inline
+                                  inheritColor
+                                />
                               </p>
                             )}
                             {member.caption && (
-                              <p className="text-[11px] text-neutral-300 leading-relaxed pt-1 font-mono-tabular">
-                                {member.caption}
-                              </p>
+                              <div className="text-[11px] text-neutral-300 leading-relaxed pt-1 font-mono-tabular">
+                                <SheetMarkdown text={member.caption} />
+                              </div>
                             )}
                           </div>
                         </div>
@@ -1477,7 +1491,7 @@ export default function App() {
                           {coach.photoUrl && (
                             <SheetImage
                               src={coach.photoUrl}
-                              alt={coach.name || coach.role || 'Coach'}
+                              alt={extractMarkdownPlainText(coach.name || coach.role) || 'Coach'}
                               wrapperClassName="aspect-square bg-[#090909] overflow-hidden"
                               className="w-full h-full object-cover"
                             />
@@ -1486,35 +1500,39 @@ export default function App() {
                           <div className="p-4 text-center space-y-1.5 bg-[#0B0B0B] flex-1 flex flex-col justify-start">
                             {coach.role && (
                               <span className="text-xs font-bold text-red-gradient uppercase font-display tracking-wider block">
-                                {coach.role}
+                                <SheetMarkdown text={coach.role} inline inheritColor />
                               </span>
                             )}
                             {coach.name && (
                               <h3 className="text-sm font-bold text-white font-mono-tabular">
-                                {coach.name}
+                                <SheetMarkdown text={coach.name} inline inheritColor />
                               </h3>
                             )}
                             {(coach.rank || coach.branchOrBackground || coach.serviceEra) && (
                               <p className="text-[11px] text-neutral-400 font-mono-tabular">
-                                {[coach.rank, coach.branchOrBackground, coach.serviceEra]
-                                  .filter(Boolean)
-                                  .join(' · ')}
+                                <SheetMarkdown
+                                  text={[coach.rank, coach.branchOrBackground, coach.serviceEra]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                  inline
+                                  inheritColor
+                                />
                               </p>
                             )}
                             {coach.hometown && (
                               <p className="text-[11px] text-neutral-400 font-mono-tabular">
-                                {coach.hometown}
+                                <SheetMarkdown text={coach.hometown} inline inheritColor />
                               </p>
                             )}
                             {coach.caption && (
-                              <p className="text-[11px] text-neutral-300 leading-relaxed pt-1 font-mono-tabular">
-                                {coach.caption}
-                              </p>
+                              <div className="text-[11px] text-neutral-300 leading-relaxed pt-1 font-mono-tabular">
+                                <SheetMarkdown text={coach.caption} />
+                              </div>
                             )}
                             {coach.whatWarriorMeans && (
-                              <p className="text-[11px] text-neutral-300 italic leading-relaxed pt-1 font-mono-tabular">
-                                <q>{coach.whatWarriorMeans}</q>
-                              </p>
+                              <div className="text-[11px] text-neutral-300 italic leading-relaxed pt-1 font-mono-tabular">
+                                <SheetMarkdown text={coach.whatWarriorMeans} />
+                              </div>
                             )}
                           </div>
                         </div>
@@ -1561,7 +1579,7 @@ export default function App() {
                             <PlayerPhotoPair
                               jerseyPhotoUrl={cap.jerseyPhotoUrl}
                               profilePictureUrl={cap.profilePictureUrl}
-                              playerName={cap.name}
+                              playerName={extractMarkdownPlainText(cap.name)}
                               aspectClassName="aspect-square"
                               jerseyAltFallback="Captain Jersey"
                               profileAltFallback="Captain Profile"
@@ -1585,24 +1603,28 @@ export default function App() {
                               ) : null}
                               {cap.name && (
                                 <h3 className="text-sm font-bold text-white font-display uppercase">
-                                  {cap.name}
+                                  <SheetMarkdown text={cap.name} inline inheritColor />
                                 </h3>
                               )}
                               {cap.shortCaption && (
-                                <p className="text-xs text-neutral-300 leading-relaxed font-mono-tabular">
-                                  {cap.shortCaption}
-                                </p>
+                                <div className="text-xs text-neutral-300 leading-relaxed font-mono-tabular">
+                                  <SheetMarkdown text={cap.shortCaption} />
+                                </div>
                               )}
                             </div>
                           </div>
 
                           <div className="px-4 py-3 border-t border-white/10 bg-[#0B0B0B] flex items-center justify-between gap-2">
                             <span className="text-[11px] text-neutral-400 font-mono-tabular min-w-0 truncate">
-                              {[cap.position, cap.rank, cap.tierTab].filter(Boolean).join(' · ')}
+                              <SheetMarkdown
+                                text={[cap.position, cap.rank, cap.tierTab].filter(Boolean).join(' · ')}
+                                inline
+                                inheritColor
+                              />
                             </span>
                             <button
                               type="button"
-                              aria-label={`View Captain Profile for ${cap.name || 'Captain'}`}
+                              aria-label={`View Captain Profile for ${extractMarkdownPlainText(cap.name) || 'Captain'}`}
                               onClick={() => setSelectedPlayerProfile(cap)}
                               className="px-3 py-1.5 min-h-[36px] rounded-lg bg-white/10 hover:bg-[#DC2626] hover:text-white text-xs font-bold text-white transition-colors whitespace-nowrap shrink-0"
                             >
@@ -1676,7 +1698,7 @@ export default function App() {
                                 jerseyPhotoUrl={testimonyPlayer.jerseyPhotoUrl}
                                 profilePictureUrl={testimonyPlayer.profilePictureUrl}
                                 fallbackSrc={TEAM_LOGOS.greenGoldCrest}
-                                alt={testimonyPlayer.name || 'Warrior'}
+                                alt={extractMarkdownPlainText(testimonyPlayer.name) || 'Warrior'}
                               />
                               <div className="min-w-0">
                                 <span className="text-[11px] text-red-gradient font-mono-tabular block">
@@ -1684,24 +1706,30 @@ export default function App() {
                                 </span>
                                 {testimonyPlayer.name && (
                                   <h3 className="text-sm font-bold text-white font-display uppercase truncate">
-                                    {testimonyPlayer.name}
+                                    <SheetMarkdown text={testimonyPlayer.name} inline inheritColor />
                                   </h3>
                                 )}
                               </div>
                             </div>
 
                             {testimonyPlayer.whatWarriorsMeans && (
-                              <q className="text-xs text-neutral-300 italic leading-relaxed font-mono-tabular block">
-                                {testimonyPlayer.whatWarriorsMeans}
-                              </q>
+                              <div className="text-xs text-neutral-300 italic leading-relaxed font-mono-tabular">
+                                <SheetMarkdown text={testimonyPlayer.whatWarriorsMeans} />
+                              </div>
                             )}
                           </div>
 
                           <div className="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
                             <span className="text-[11px] text-neutral-400 font-mono-tabular truncate">
-                              {testimonyPlayer.jerseyNumber
-                                ? `#${testimonyPlayer.jerseyNumber}`
-                                : testimonyPlayer.position || ''}
+                              <SheetMarkdown
+                                text={
+                                  testimonyPlayer.jerseyNumber
+                                    ? `#${testimonyPlayer.jerseyNumber}`
+                                    : testimonyPlayer.position || ''
+                                }
+                                inline
+                                inheritColor
+                              />
                             </span>
                             <button
                               type="button"
@@ -1807,7 +1835,7 @@ export default function App() {
                             <PlayerPhotoPair
                               jerseyPhotoUrl={player.jerseyPhotoUrl}
                               profilePictureUrl={player.profilePictureUrl}
-                              playerName={player.name}
+                              playerName={extractMarkdownPlainText(player.name)}
                               aspectClassName="aspect-[4/3]"
                               jerseyAltFallback="Warrior Jersey"
                               profileAltFallback="Warrior Profile"
@@ -1821,31 +1849,39 @@ export default function App() {
                                 player.position) && (
                                 <div className="flex items-center justify-between text-[11px] text-neutral-400 font-mono-tabular">
                                   <span>
-                                    {[
-                                      player.jerseyNumber ? `#${player.jerseyNumber}` : '',
-                                      player.position,
-                                      player.rank,
-                                      player.branch,
-                                    ]
-                                      .filter(Boolean)
-                                      .join(' · ')}
+                                    <SheetMarkdown
+                                      text={[
+                                        player.jerseyNumber ? `#${player.jerseyNumber}` : '',
+                                        player.position,
+                                        player.rank,
+                                        player.branch,
+                                      ]
+                                        .filter(Boolean)
+                                        .join(' · ')}
+                                      inline
+                                      inheritColor
+                                    />
                                   </span>
-                                  {player.tierTab && <span>{player.tierTab}</span>}
+                                  {player.tierTab && (
+                                    <span>
+                                      <SheetMarkdown text={player.tierTab} inline inheritColor />
+                                    </span>
+                                  )}
                                 </div>
                               )}
                               {player.name && (
                                 <h3 className="text-base font-bold text-white font-display uppercase">
-                                  {player.name}
+                                  <SheetMarkdown text={player.name} inline inheritColor />
                                 </h3>
                               )}
                               {player.bio && (
-                                <p className="text-xs text-neutral-300 line-clamp-2 font-mono-tabular">
-                                  {player.bio}
-                                </p>
+                                <div className="text-xs text-neutral-300 line-clamp-2 font-mono-tabular">
+                                  <SheetMarkdown text={player.bio} inline />
+                                </div>
                               )}
                               {!player.bio && player.hometown && (
                                 <p className="text-xs text-neutral-300 font-mono-tabular">
-                                  {player.hometown}
+                                  <SheetMarkdown text={player.hometown} inline inheritColor />
                                 </p>
                               )}
                             </div>
@@ -1853,15 +1889,21 @@ export default function App() {
 
                           <div className="px-4 py-3 bg-[#0B0B0B] border-t border-white/10 flex items-center justify-between gap-2">
                             <span className="text-[11px] text-neutral-400 font-mono-tabular min-w-0 truncate">
-                              {player.roleBadge &&
-                              player.roleBadge !== 'None' &&
-                              player.roleBadge !== 'Player'
-                                ? player.roleBadge
-                                : player.yearsOfService || ''}
+                              <SheetMarkdown
+                                text={
+                                  player.roleBadge &&
+                                  player.roleBadge !== 'None' &&
+                                  player.roleBadge !== 'Player'
+                                    ? player.roleBadge
+                                    : player.yearsOfService || ''
+                                }
+                                inline
+                                inheritColor
+                              />
                             </span>
                             <button
                               type="button"
-                              aria-label={`View Roster Profile for ${player.name || 'Player'}`}
+                              aria-label={`View Roster Profile for ${extractMarkdownPlainText(player.name) || 'Player'}`}
                               onClick={() => setSelectedPlayerProfile(player)}
                               className="px-3 py-1.5 min-h-[36px] rounded-lg bg-[#DC2626] text-white text-xs font-bold hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0"
                             >
@@ -1927,7 +1969,7 @@ export default function App() {
                       {fan.photoUrl && (
                         <SheetImage
                           src={fan.photoUrl}
-                          alt={fan.title || 'Fan Photo'}
+                          alt={extractMarkdownPlainText(fan.title) || 'Fan Photo'}
                           wrapperClassName="aspect-video bg-[#090909] overflow-hidden"
                           className="w-full h-full object-cover"
                         />
@@ -1935,23 +1977,23 @@ export default function App() {
                       <div className="p-4 space-y-1.5 bg-[#0B0B0B] flex-1">
                         {(fan.roleLabel || fan.category) && (
                           <div className="text-[11px] text-red-gradient font-mono-tabular">
-                            {fan.roleLabel || fan.category}
+                            <SheetMarkdown text={fan.roleLabel || fan.category} inline inheritColor />
                           </div>
                         )}
                         {fan.title && (
                           <h3 className="text-base font-bold text-white font-display uppercase">
-                            {fan.title}
+                            <SheetMarkdown text={fan.title} inline inheritColor />
                           </h3>
                         )}
                         {fan.relatedPlayer && (
                           <p className="text-xs text-neutral-400 font-mono-tabular">
-                            {fan.relatedPlayer}
+                            <SheetMarkdown text={fan.relatedPlayer} inline inheritColor />
                           </p>
                         )}
                         {fan.caption && (
-                          <p className="text-xs text-neutral-300 leading-relaxed font-mono-tabular">
-                            {fan.caption}
-                          </p>
+                          <div className="text-xs text-neutral-300 leading-relaxed font-mono-tabular">
+                            <SheetMarkdown text={fan.caption} />
+                          </div>
                         )}
                       </div>
                     </div>
@@ -2016,7 +2058,9 @@ export default function App() {
 
               {upcomingEvents.length > 0 ? (
                 <div className="space-y-4">
-                  {upcomingEvents.map((ev) => (
+                  {upcomingEvents.map((ev) => {
+                    const eventHref = resolveSafeExternalHref(ev.externalUrl);
+                    return (
                     <article
                       key={ev.id}
                       className="bg-[#121212] border border-[#DC2626]/45 rounded-2xl overflow-hidden shadow-lg"
@@ -2026,7 +2070,7 @@ export default function App() {
                           {ev.imageUrl && (
                             <SheetImage
                               src={ev.imageUrl}
-                              alt={ev.title || 'Upcoming Event'}
+                              alt={extractMarkdownPlainText(ev.title) || 'Upcoming Event'}
                               wrapperClassName="w-16 h-16 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden"
                               className="w-full h-full object-cover"
                             />
@@ -2036,7 +2080,7 @@ export default function App() {
                               <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-tabular">
                                 {ev.category && (
                                   <span className="text-red-gradient uppercase font-bold">
-                                    {ev.category}
+                                    <SheetMarkdown text={ev.category} inline inheritColor />
                                   </span>
                                 )}
                                 {ev.category && (ev.date || ev.time) && (
@@ -2046,36 +2090,42 @@ export default function App() {
                                 )}
                                 {(ev.date || ev.time) && (
                                   <span className="text-neutral-300">
-                                    {[ev.date, ev.time].filter(Boolean).join(' · ')}
+                                    <SheetMarkdown
+                                      text={[ev.date, ev.time].filter(Boolean).join(' · ')}
+                                      inline
+                                      inheritColor
+                                    />
                                   </span>
                                 )}
                               </div>
                             )}
                             {ev.title && (
                               <h3 className="text-base sm:text-lg font-bold text-white font-display uppercase tracking-wide">
-                                {ev.title}
+                                <SheetMarkdown text={ev.title} inline inheritColor />
                               </h3>
                             )}
                             {ev.location && (
                               <p className="text-xs text-[#F87171] flex items-center gap-1 font-mono-tabular">
                                 <MapPin className="w-3.5 h-3.5 shrink-0" />
-                                <span className="text-red-gradient">{ev.location}</span>
+                                <span className="text-red-gradient">
+                                  <SheetMarkdown text={ev.location} inline inheritColor />
+                                </span>
                               </p>
                             )}
                           </div>
                         </div>
                       )}
 
-                      {(ev.description || ev.externalUrl) && (
+                      {(ev.description || eventHref) && (
                         <div className="px-5 pb-5 pt-3 border-t border-white/10 space-y-3">
                           {ev.description && (
-                            <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed font-mono-tabular">
-                              {ev.description}
-                            </p>
+                            <div className="text-xs sm:text-sm text-neutral-200 leading-relaxed font-mono-tabular">
+                              <SheetMarkdown text={ev.description} />
+                            </div>
                           )}
-                          {ev.externalUrl && (
+                          {eventHref && (
                             <a
-                              href={ev.externalUrl}
+                              href={eventHref}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F87171] hover:underline"
@@ -2087,7 +2137,8 @@ export default function App() {
                         </div>
                       )}
                     </article>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 !isSheetLoading && (
@@ -2131,7 +2182,7 @@ export default function App() {
                         {ev.imageUrl && (
                           <SheetImage
                             src={ev.imageUrl}
-                            alt={ev.title || 'Past Event'}
+                            alt={extractMarkdownPlainText(ev.title) || 'Past Event'}
                             wrapperClassName="w-full h-32 rounded-xl bg-black/40 border border-white/10 overflow-hidden mb-1"
                             className="w-full h-full object-cover opacity-90"
                           />
@@ -2140,28 +2191,30 @@ export default function App() {
                           <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-neutral-400 font-mono-tabular">
                             {ev.category && (
                               <span className="text-red-gradient uppercase font-semibold">
-                                {ev.category}
+                                <SheetMarkdown text={ev.category} inline inheritColor />
                               </span>
                             )}
                             {ev.category && ev.date && <span aria-hidden="true">·</span>}
-                            {ev.date && <span>{ev.date}</span>}
+                            {ev.date && <SheetMarkdown text={ev.date} inline inheritColor />}
                           </div>
                         )}
                         {ev.title && (
                           <h3 className="text-base font-bold text-white font-display uppercase tracking-wide">
-                            {ev.title}
+                            <SheetMarkdown text={ev.title} inline inheritColor />
                           </h3>
                         )}
                         {ev.location && (
                           <p className="text-xs text-neutral-300 flex items-center gap-1 font-mono-tabular">
                             <MapPin className="w-3.5 h-3.5 text-[#EF4444]/85 shrink-0" />
-                            <span>{ev.location}</span>
+                            <span>
+                              <SheetMarkdown text={ev.location} inline inheritColor />
+                            </span>
                           </p>
                         )}
                         {ev.description && (
-                          <p className="text-xs text-neutral-400 leading-relaxed font-mono-tabular line-clamp-3">
-                            {ev.description}
-                          </p>
+                          <div className="text-xs text-neutral-400 leading-relaxed font-mono-tabular line-clamp-3">
+                            <SheetMarkdown text={ev.description} />
+                          </div>
                         )}
                       </div>
                     </article>

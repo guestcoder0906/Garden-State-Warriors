@@ -3,6 +3,7 @@ import { X, Film, ExternalLink } from 'lucide-react';
 import { PlayerProfile } from '../utils/rosterLogic';
 import { TEAM_LOGOS, SOCIAL_LINKS } from '../data/seedData';
 import { SheetImage } from './SheetImage';
+import { SheetMarkdown, extractMarkdownPlainText } from './SheetMarkdown';
 
 interface PlayerProfileModalProps {
   player: PlayerProfile | null;
@@ -48,7 +49,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
     if (!v) return false;
     const t = v.trim();
     if (!t || t === '--' || t === '—') return false;
-    if (t.startsWith('[') && t.endsWith(']')) return false;
+    if (t.startsWith('[') && t.endsWith(']') && !t.includes('](')) return false;
     return true;
   };
 
@@ -118,7 +119,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                   id="player-profile-title"
                   className="text-lg sm:text-xl font-bold tracking-wide text-white font-display uppercase truncate"
                 >
-                  {player.name}
+                  <SheetMarkdown text={player.name} inline inheritColor />
                 </h2>
               )}
             </div>
@@ -150,7 +151,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                   )}
                   {hasVal(player.position) && (
                     <span className="text-sm font-bold text-red-gradient font-display">
-                      {player.position}
+                      <SheetMarkdown text={player.position} inline inheritColor />
                     </span>
                   )}
                 </div>
@@ -167,7 +168,7 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                       <div className="min-w-0">
                         <span className="text-[11px] text-red-100/90 block">Player Name</span>
                         <span className="text-base font-bold text-white font-display tracking-wide break-words">
-                          {player.name}
+                          <SheetMarkdown text={player.name} inline inheritColor />
                         </span>
                       </div>
                     )}
@@ -183,7 +184,9 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                   <div className="bg-[#141414] border border-white/10 rounded-xl px-4 py-2.5 flex items-center min-w-0">
                     <div className="min-w-0">
                       <span className="text-[11px] text-neutral-400 block">Branch of Service</span>
-                      <span className="text-sm font-semibold text-white break-words">{player.branch}</span>
+                      <span className="text-sm font-semibold text-white break-words">
+                        <SheetMarkdown text={player.branch} inline inheritColor />
+                      </span>
                     </div>
                   </div>
                 )}
@@ -201,13 +204,17 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                           .join(' · ')}
                       </span>
                       <span className="text-sm font-semibold text-white font-mono-tabular break-words">
-                        {[
-                          hasVal(player.position) && player.position,
-                          hasVal(player.rank) && player.rank,
-                          hasVal(player.tierTab) && player.tierTab,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
+                        <SheetMarkdown
+                          text={[
+                            hasVal(player.position) && player.position,
+                            hasVal(player.rank) && player.rank,
+                            hasVal(player.tierTab) && player.tierTab,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                          inline
+                          inheritColor
+                        />
                       </span>
                     </div>
                   </div>
@@ -224,12 +231,16 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                           : 'Service Era'}
                       </span>
                       <span className="text-sm font-semibold text-white font-mono-tabular break-words">
-                        {[
-                          hasVal(player.yearsOfService) && player.yearsOfService,
-                          hasVal(player.hometown) && player.hometown,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
+                        <SheetMarkdown
+                          text={[
+                            hasVal(player.yearsOfService) && player.yearsOfService,
+                            hasVal(player.hometown) && player.hometown,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                          inline
+                          inheritColor
+                        />
                       </span>
                     </div>
                   </div>
@@ -253,7 +264,11 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                 <div className="bg-[#121212] border border-white/10 rounded-xl overflow-hidden flex flex-col">
                   <SheetImage
                     src={player.jerseyPhotoUrl}
-                    alt={player.name ? `${player.name} Jersey Portrait` : 'Jersey Portrait'}
+                    alt={
+                      extractMarkdownPlainText(player.name)
+                        ? `${extractMarkdownPlainText(player.name)} Jersey Portrait`
+                        : 'Jersey Portrait'
+                    }
                     wrapperClassName="aspect-[4/3] sm:aspect-square w-full bg-[#070707] flex items-center justify-center overflow-hidden"
                     className="w-full h-full object-cover"
                     hideWhenBroken={false}
@@ -268,7 +283,11 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                 <div className="bg-[#121212] border border-white/10 rounded-xl overflow-hidden flex flex-col">
                   <SheetImage
                     src={player.profilePictureUrl}
-                    alt={player.name ? `${player.name} Profile Picture` : 'Profile Picture'}
+                    alt={
+                      extractMarkdownPlainText(player.name)
+                        ? `${extractMarkdownPlainText(player.name)} Profile Picture`
+                        : 'Profile Picture'
+                    }
                     wrapperClassName="aspect-[4/3] sm:aspect-square w-full bg-[#070707] flex items-center justify-center overflow-hidden"
                     className="w-full h-full object-cover"
                     hideWhenBroken={false}
@@ -283,7 +302,11 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                 <div className="bg-[#121212] border border-white/10 rounded-xl overflow-hidden flex flex-col">
                   <SheetImage
                     src={player.militaryPhotoUrl}
-                    alt={player.name ? `${player.name} Military Service` : 'Military Service'}
+                    alt={
+                      extractMarkdownPlainText(player.name)
+                        ? `${extractMarkdownPlainText(player.name)} Military Service`
+                        : 'Military Service'
+                    }
                     wrapperClassName="aspect-[4/3] sm:aspect-square w-full bg-[#070707] flex items-center justify-center overflow-hidden"
                     className="w-full h-full object-cover"
                     hideWhenBroken={false}
@@ -304,7 +327,10 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                   <h3 className="text-sm font-bold text-white font-display uppercase tracking-wider mb-1.5">
                     Player Bio
                   </h3>
-                  <p className="text-sm text-neutral-200 leading-relaxed break-words">{player.bio}</p>
+                  <SheetMarkdown
+                    text={player.bio}
+                    className="text-sm text-neutral-200 leading-relaxed break-words"
+                  />
                 </div>
               )}
 
@@ -313,9 +339,9 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                   <h3 className="text-sm font-bold text-red-gradient font-display uppercase tracking-wider mb-1.5">
                     What the Warriors Means to Them
                   </h3>
-                  <q className="text-sm text-neutral-200 leading-relaxed italic break-words block">
-                    {player.whatWarriorsMeans}
-                  </q>
+                  <div className="text-sm text-neutral-200 leading-relaxed italic break-words">
+                    <SheetMarkdown text={player.whatWarriorsMeans} />
+                  </div>
                 </div>
               )}
 
@@ -324,7 +350,10 @@ export const PlayerProfileModal: React.FC<PlayerProfileModalProps> = ({
                   <h3 className="text-sm font-bold text-white font-display uppercase tracking-wider mb-1.5">
                     Hockey Experience
                   </h3>
-                  <p className="text-sm text-neutral-200 leading-relaxed break-words">{player.experience}</p>
+                  <SheetMarkdown
+                    text={player.experience}
+                    className="text-sm text-neutral-200 leading-relaxed break-words"
+                  />
                 </div>
               )}
             </div>
