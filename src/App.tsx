@@ -1384,10 +1384,7 @@ export default function App() {
                     Garden State Disabled Veterans Hockey Club Inc. (operating as Garden State Warriors Hockey Club)
                   </p>
                   <p className="font-mono-tabular text-neutral-400">
-                    501(c)(3) Public Charity · Federal EIN: 43-2191074 ·{' '}
-                    <a href="mailto:matthew@gswarriorshockey.com" className="text-red-gradient hover:underline">
-                      matthew@gswarriorshockey.com
-                    </a>
+                    501(c)(3) Public Charity · Federal EIN: 43-2191074
                   </p>
                 </div>
               </div>
