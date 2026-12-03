@@ -121,10 +121,6 @@ export default function App() {
   const [selectedPlayerProfile, setSelectedPlayerProfile] = useState<PlayerProfile | null>(null);
   const testimoniesScrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Donate State
-  const [selectedDonationAmount, setSelectedDonationAmount] = useState<number>(50);
-  const [customDonationAmount, setCustomDonationAmount] = useState<string>('');
-
   // Become a Sponsor Direct Website Form State (Connected to Google Apps Script -> Sponsors tab)
   const sponsorFormLoadedAtRef = useRef<number>(Date.now());
   const [sponsorName, setSponsorName] = useState<string>('');
@@ -522,9 +518,7 @@ export default function App() {
   };
 
   const donateHref =
-    import.meta.env.VITE_PAYPAL_DONATE_URL ||
-    import.meta.env.VITE_STRIPE_DONATE_URL ||
-    SOCIAL_LINKS.instagramUrl;
+    'https://www.zeffy.com/en-US/donation-form/donate-to-garden-state-warriors-hockey';
 
   // Optional toggle for Facebook embed plugin (requires browser Facebook session)
   const [showFacebookPluginIframe, setShowFacebookPluginIframe] = useState(false);
@@ -2246,54 +2240,15 @@ export default function App() {
                 Club Inc. is a registered 501(c)(3) tax-exempt public charity.
               </p>
 
-              <div className="space-y-3">
-                <span className="text-xs font-semibold text-neutral-300 block">
-                  Select Donation Amount:
-                </span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  {[25, 50, 100, 250].map((amt) => (
-                    <button
-                      key={amt}
-                      type="button"
-                      onClick={() => {
-                        setSelectedDonationAmount(amt);
-                        setCustomDonationAmount('');
-                      }}
-                      className={`py-2.5 rounded-xl font-mono-tabular font-bold text-sm border transition-colors ${
-                        selectedDonationAmount === amt && !customDonationAmount
-                          ? 'bg-white text-black border-white'
-                          : 'bg-[#070707] text-white border-white/15 hover:border-[#EF4444]/60'
-                      }`}
-                    >
-                      ${amt}
-                    </button>
-                  ))}
-                </div>
-                <div className="pt-2">
-                  <label className="block text-xs text-neutral-400 mb-1">
-                    Or Enter Custom Amount ($ USD):
-                  </label>
-                  <input
-                    type="number"
-                    min="5"
-                    value={customDonationAmount}
-                    onChange={(e) => setCustomDonationAmount(e.target.value)}
-                    placeholder="Custom amount..."
-                    className="w-full px-3.5 py-2 rounded-lg bg-[#070707] border border-white/15 text-sm text-white font-mono-tabular focus:border-[#EF4444] focus:outline-none"
-                  />
-                </div>
-              </div>
-
               <a
                 href={donateHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2"
               >
-                <Heart className="w-4 h-4" />
-                <span>
-                  Donate ${customDonationAmount ? customDonationAmount : selectedDonationAmount}
-                </span>
+                <Heart className="w-4 h-4 shrink-0" />
+                <span>Donate via Zeffy</span>
+                <ExternalLink className="w-4 h-4 shrink-0" />
               </a>
             </div>
 
